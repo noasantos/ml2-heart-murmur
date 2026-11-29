@@ -13,6 +13,8 @@ Architectures:
   sequence of CNN features in order.
 - ``resnet18``: ResNet18 pretrained on ImageNet, with a new 3-class output
   layer and optionally frozen early layers.
+- ``RNNClassifier`` (``"rnn"``): the second classifier of the project, a
+  recurrent network (vanilla RNN, GRU or LSTM) over the sequence of frames.
 
 Use ``build_model(name)`` to get a model together with its ``prepare``
 function.
@@ -152,6 +154,54 @@ def resnet18(n_classes: int = 3, dropout: float = 0.3, freeze: int = 0, pretrain
     return net
 
 
+class RNNClassifier(nn.Module):
+    """Recurrent classifier over the window read as a sequence of frames.
+
+    The window (batch, 64 bands, 400 frames) is optionally averaged over
+    ``time_pool`` consecutive frames (400 -> 100 steps of 40 ms with
+    ``time_pool=4``), read by a recurrent layer and summarized by its last
+    hidden state (``pooling="last"``) or by the mean of all its outputs
+    (``pooling="mean"``), then a linear layer gives the 3 logits.
+
+    Args:
+        cell: "rnn" (vanilla, tanh), "gru" or "lstm".
+        hidden: hidden units per direction.
+        num_layers: stacked recurrent layers (dropout between them).
+        bidirectional: read the sequence in both directions.
+        time_pool: frames averaged into one step (1 keeps the 400 steps).
+    """
+
+    def __init__(self, n_bands: int = 64, n_classes: int = 3, cell: str = "gru", hidden: int = 64,
+                 num_layers: int = 1, bidirectional: bool = True, pooling: str = "mean",
+                 time_pool: int = 4, dropout: float = 0.3):
+        super().__init__()
+        cells = {"rnn": nn.RNN, "gru": nn.GRU, "lstm": nn.LSTM}
+        if cell not in cells:
+            raise ValueError(f"cell must be one of {list(cells)}, got {cell!r}")
+        if pooling not in ("last", "mean"):
+            raise ValueError(f"pooling must be 'last' or 'mean', got {pooling!r}")
+        self.cell, self.pooling, self.bidirectional = cell, pooling, bidirectional
+        self.time_pool = nn.AvgPool1d(time_pool) if time_pool > 1 else nn.Identity()
+        self.rnn = cells[cell](input_size=n_bands, hidden_size=hidden, num_layers=num_layers,
+                               batch_first=True, bidirectional=bidirectional,
+                               dropout=dropout if num_layers > 1 else 0.0)
+        self.dropout = nn.Dropout(dropout)
+        self.classifier = nn.Linear(hidden * (2 if bidirectional else 1), n_classes)
+
+    def forward(self, x):  # x: (batch, 64 bands, 400 frames)
+        x = self.time_pool(x).transpose(1, 2)  # (batch, steps, 64)
+        out, h = self.rnn(x)
+        if self.cell == "lstm":
+            h = h[0]  # the LSTM also returns the cell state
+        if self.pooling == "mean":
+            z = out.mean(dim=1)
+        elif self.bidirectional:
+            z = torch.cat([h[-2], h[-1]], dim=1)  # last layer, both directions
+        else:
+            z = h[-1]
+        return self.classifier(self.dropout(z))
+
+
 # ---------------------------------------------------------------------------
 # Registry
 # ---------------------------------------------------------------------------
@@ -161,6 +211,7 @@ ARCHITECTURES = {
     "cnn1d": (CNN1D, as_sequence),
     "crnn": (CRNN, as_sequence),
     "resnet18": (resnet18, as_rgb_image),
+    "rnn": (RNNClassifier, as_sequence),
 }
 
 

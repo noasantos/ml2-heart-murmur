@@ -51,7 +51,7 @@ def confusion_matrix(y_true, y_pred) -> np.ndarray:
 
     Labels can be class names or indices (order ``CLASSES``).
     """
-    t, p = _to_idx(y_true), _to_idx(y_pred)
+    t, p = _to_idx(y_true).astype(int), _to_idx(y_pred).astype(int)  # astype: empty input
     cm = np.zeros((len(CLASSES), len(CLASSES)), dtype=int)
     np.add.at(cm, (p, t), 1)
     return cm

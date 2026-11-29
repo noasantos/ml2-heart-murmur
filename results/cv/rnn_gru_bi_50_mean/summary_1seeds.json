@@ -1,0 +1,18 @@
+{
+ "name": "rnn_gru_bi_50_mean",
+ "seeds": 1,
+ "wa_cv_single_mean": 0.7700922266139657,
+ "wa_cv_single_std": 0.0,
+ "wa_tuned_single_mean": 0.7812911725955204,
+ "ens_wa_tuned": 0.7812911725955204,
+ "ens_t_present": 0.45,
+ "ens_t_unknown": 0.7,
+ "ens_wa_cv": 0.7700922266139657,
+ "ens_recall_Present": 0.8333333333333334,
+ "ens_recall_Unknown": 0.23728813559322035,
+ "ens_recall_Absent": 0.8494077834179357,
+ "ens_macro_f1": 0.6235510196436619,
+ "mean_best_epoch": 8.6,
+ "minutes": 7.9,
+ "config": "{\"architecture\": \"rnn\", \"model_kwargs\": {\"cell\": \"gru\", \"bidirectional\": true, \"pooling\": \"mean\", \"time_pool\": 8}, \"feature\": \"logmel\", \"band\": [25.0, 800.0], \"window_s\": 4.0, \"hop_s\": 2.0, \"trim_to_annotation\": false, \"label_mode\": \"recording\", \"lr\": 0.001, \"weight_decay\": 0.0, \"batch_size\": 64, \"epochs\": 30, \"patience\": 6, \"clip\": 1.0, \"scheduler\": \"none\", \"label_smoothing\": 0.0, \"class_weights\": \"inverse\", \"n_freq\": 2, \"max_freq\": 8, \"n_time\": 2, \"max_time\": 40, \"select\": \"wa\"}"
+}

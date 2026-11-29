@@ -67,7 +67,16 @@ def _read_patient_txt(txt_path: Path) -> tuple[int, list[tuple[str, str]]]:
 
 
 def _read_header(hea_path: Path) -> tuple[int, int]:
-    """Return (sampling rate, number of samples) from a WFDB .hea file."""
+    """Return (sampling rate, number of samples) from a WFDB .hea file.
+
+    If the .hea file is missing (it is not needed to compute the features),
+    both values are read from the .wav next to it.
+    """
+    if not hea_path.exists():
+        import soundfile as sf
+
+        info = sf.info(str(hea_path.with_suffix(".wav")))
+        return int(info.samplerate), int(info.frames)
     _name, _n_sig, fs, n_samples = hea_path.read_text().split("\n", 1)[0].split()[:4]
     return int(fs), int(n_samples)
 

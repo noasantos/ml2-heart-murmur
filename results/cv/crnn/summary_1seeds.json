@@ -1,0 +1,18 @@
+{
+ "name": "crnn",
+ "seeds": 1,
+ "wa_cv_single_mean": 0.7733860342555995,
+ "wa_cv_single_std": 0.0,
+ "wa_tuned_single_mean": 0.7918313570487484,
+ "ens_wa_tuned": 0.7918313570487484,
+ "ens_t_present": 0.6,
+ "ens_t_unknown": 0.7,
+ "ens_wa_cv": 0.7733860342555995,
+ "ens_recall_Present": 0.8266666666666667,
+ "ens_recall_Unknown": 0.288135593220339,
+ "ens_recall_Absent": 0.8510998307952623,
+ "ens_macro_f1": 0.639451749014852,
+ "mean_best_epoch": 10.2,
+ "minutes": 25.7,
+ "config": "{\"architecture\": \"crnn\", \"model_kwargs\": {}, \"feature\": \"logmel\", \"band\": [25.0, 800.0], \"window_s\": 4.0, \"hop_s\": 2.0, \"trim_to_annotation\": false, \"label_mode\": \"recording\", \"lr\": 0.001, \"weight_decay\": 0.0001, \"batch_size\": 64, \"epochs\": 30, \"patience\": 6, \"clip\": 1.0, \"scheduler\": \"none\", \"label_smoothing\": 0.0, \"class_weights\": \"inverse\", \"n_freq\": 2, \"max_freq\": 8, \"n_time\": 2, \"max_time\": 40, \"select\": \"wa\"}"
+}

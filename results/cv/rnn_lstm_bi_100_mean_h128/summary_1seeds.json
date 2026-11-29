@@ -1,0 +1,18 @@
+{
+ "name": "rnn_lstm_bi_100_mean_h128",
+ "seeds": 1,
+ "wa_cv_single_mean": 0.7720685111989459,
+ "wa_cv_single_std": 0.0,
+ "wa_tuned_single_mean": 0.7859025032938076,
+ "ens_wa_tuned": 0.7859025032938076,
+ "ens_t_present": 0.5,
+ "ens_t_unknown": 0.85,
+ "ens_wa_cv": 0.7720685111989459,
+ "ens_recall_Present": 0.86,
+ "ens_recall_Unknown": 0.05084745762711865,
+ "ens_recall_Absent": 0.8764805414551607,
+ "ens_macro_f1": 0.5666442989193414,
+ "mean_best_epoch": 7.0,
+ "minutes": 7.6,
+ "config": "{\"architecture\": \"rnn\", \"model_kwargs\": {\"cell\": \"lstm\", \"bidirectional\": true, \"hidden\": 128, \"pooling\": \"mean\", \"time_pool\": 4}, \"feature\": \"logmel\", \"band\": [25.0, 800.0], \"window_s\": 4.0, \"hop_s\": 2.0, \"trim_to_annotation\": false, \"label_mode\": \"recording\", \"lr\": 0.001, \"weight_decay\": 0.0, \"batch_size\": 64, \"epochs\": 30, \"patience\": 6, \"clip\": 1.0, \"scheduler\": \"none\", \"label_smoothing\": 0.0, \"class_weights\": \"inverse\", \"n_freq\": 2, \"max_freq\": 8, \"n_time\": 2, \"max_time\": 40, \"select\": \"wa\"}"
+}

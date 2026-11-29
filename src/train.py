@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import copy
 import os
+import sys
 import time
 from pathlib import Path
 
@@ -153,8 +154,10 @@ def train(model, prepare, train_ds, val_ds, augment=None, epochs: int = 30, pati
     DataFrame with one row per epoch.
     """
     device = device or get_device()
-    # on Windows, worker processes would copy all spectrograms: load in the main process
-    loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, num_workers=0 if os.name == "nt" else 2)
+    # on Windows and macOS ("spawn"), worker processes would copy all spectrograms: load in
+    # the main process. The order of the batches does not depend on the workers.
+    spawn = os.name == "nt" or sys.platform == "darwin"
+    loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, num_workers=0 if spawn else 2)
     weights = class_weights(train_ds) if weights is None else weights
     loss_fn = nn.CrossEntropyLoss(weight=torch.tensor(weights, dtype=torch.float32, device=device))
     model.to(device)

@@ -1,0 +1,68 @@
+{
+  "final_model": {
+    "name": "rnn",
+    "description": "RNN: 2-layer bidirectional LSTM (64 units) over 100 steps of 40 ms, mean of the outputs; ensemble of 5 CV folds x 3 seeds",
+    "members": [
+      "rnn_lstm_bi2_100_mean"
+    ],
+    "seeds": [
+      42,
+      1,
+      2
+    ],
+    "models": [
+      "models/cv/rnn_lstm_bi2_100_mean/fold0_seed42.pt",
+      "models/cv/rnn_lstm_bi2_100_mean/fold0_seed1.pt",
+      "models/cv/rnn_lstm_bi2_100_mean/fold0_seed2.pt",
+      "models/cv/rnn_lstm_bi2_100_mean/fold1_seed42.pt",
+      "models/cv/rnn_lstm_bi2_100_mean/fold1_seed1.pt",
+      "models/cv/rnn_lstm_bi2_100_mean/fold1_seed2.pt",
+      "models/cv/rnn_lstm_bi2_100_mean/fold2_seed42.pt",
+      "models/cv/rnn_lstm_bi2_100_mean/fold2_seed1.pt",
+      "models/cv/rnn_lstm_bi2_100_mean/fold2_seed2.pt",
+      "models/cv/rnn_lstm_bi2_100_mean/fold3_seed42.pt",
+      "models/cv/rnn_lstm_bi2_100_mean/fold3_seed1.pt",
+      "models/cv/rnn_lstm_bi2_100_mean/fold3_seed2.pt",
+      "models/cv/rnn_lstm_bi2_100_mean/fold4_seed42.pt",
+      "models/cv/rnn_lstm_bi2_100_mean/fold4_seed1.pt",
+      "models/cv/rnn_lstm_bi2_100_mean/fold4_seed2.pt"
+    ],
+    "t_present": 0.5,
+    "t_unknown": 0.9,
+    "oof_wa_tuned": 0.7872200263504612,
+    "oof_wa_cv": 0.7819499341238472
+  },
+  "ci95": [
+    0.752891540891541,
+    0.9103460635273761
+  ],
+  "weighted_accuracy": 0.8369565217391305,
+  "accuracy": 0.8661971830985915,
+  "macro_f1": 0.5789473684210525,
+  "confusion_matrix": [
+    [
+      27,
+      2,
+      8
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      2,
+      7,
+      96
+    ]
+  ],
+  "recall_Present": 0.9310344827586207,
+  "precision_Present": 0.7297297297297297,
+  "f1_Present": 0.8181818181818181,
+  "recall_Unknown": 0.0,
+  "precision_Unknown": 0.0,
+  "f1_Unknown": 0.0,
+  "recall_Absent": 0.9230769230769231,
+  "precision_Absent": 0.9142857142857143,
+  "f1_Absent": 0.9186602870813396
+}

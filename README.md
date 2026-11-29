@@ -18,12 +18,32 @@ Professor: Francesco Renna
 
 ## Results in short
 
-| Model | Validation WA | Test WA |
-|---|---|---|
-| Final model: average of 3 CRNNs (1D CNN + bidirectional GRU) | 0.824 | **0.859** |
-| Always predict Present (trivial) | 0.493 | 0.525 |
+| Classifier | Validation WA | 5-fold CV WA (800 patients) | Test WA (95% CI) |
+|---|---|---|---|
+| **CNN**: average of 3 CRNNs (1D CNN + bidirectional GRU) | 0.824 (optimistic) | 0.773 (1 seed) | **0.859** (0.782-0.922) |
+| **RNN**: 2-layer bidirectional LSTM, 5 folds x 3 seeds | - | 0.782 | **0.837** (0.753-0.910) |
+| Always predict Present (trivial) | 0.493 | 0.493 | 0.525 |
 
-The test set was used once, after every choice had been made on validation.
+How to read these numbers:
+
+- **The test set made no decision.** Every choice (architecture, ensemble,
+  thresholds, early stopping) was made on validation or on cross-validation
+  of the train + validation patients. The test predictions of single models
+  in `results/test_per_model.csv` were computed only for reference.
+- **The test set is small**: 142 patients, of which 29 Present and 9 Unknown.
+  The 95% interval (bootstrap over children) is about +-0.07, and one
+  Present patient is worth about 0.018 of WA.
+- **Test above validation is mostly class composition.** The test has fewer
+  Unknown patients (9, against 13 in validation), the class the models get
+  wrong most. Applying the per-class recalls of validation to the class mix of
+  the test gives 0.855 instead of 0.824.
+- **The validation WA is optimistic**: thresholds, early stopping and the
+  choice among experiments were all made on the same 146 patients. The
+  cross-validation WA, with thresholds tuned on other folds, is the honest
+  estimate of performance on new patients: about 0.77-0.79. That is in line
+  with published cross-validation results on the public CirCor data
+  (0.79-0.83, see [Comparison with published results](#comparison-with-published-results)).
+
 The slides discuss the experiments; `results/` holds every number and figure
 (see [What is in `results/`](#what-is-in-results)).
 
@@ -38,6 +58,10 @@ python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
+
+`requirements-lock.txt` lists the exact versions with which every result in
+`results/` was reproduced (macOS, Python 3.14). Results match the Colab run to
+about 1e-5 in probability.
 
 ### 2. Download the data (not included)
 
@@ -97,6 +121,25 @@ After training the 12 ensemble members (`crnn_specaug`, `resnet18_specaug`,
 python -m src.final_evaluation --compare-ensembles
 ```
 
+### 5b. RNN and cross-validation experiments (optional)
+
+```bash
+python -m src.cv --list                                          # all configurations
+python -m src.cv rnn_lstm_bi2_100_mean --seeds 42 1 2 --save-models   # final RNN, about 25 min
+python -m src.final_v2 build rnn rnn_lstm_bi2_100_mean           # thresholds from the OOF predictions
+python -m src.final_v2 test rnn                                  # test set, once
+python -m src.aggregation crnn                                   # aggregation rules on OOF predictions
+```
+
+`src/cv.py` runs 5-fold cross-validation by child on the 800 train +
+validation patients (`splits/cv_folds.csv`); the test patients are never
+used. `src/fasttrain.py` keeps all windows in GPU memory: on an Apple M-series
+GPU (`mps`) a CRNN epoch takes about 12 s and an LSTM epoch about 3 s. GRU and
+vanilla RNN layers are faster on the CPU there (`ML2_DEVICE=cpu`). The 15
+final RNN checkpoints (5 folds x 3 seeds, 0.5 MB each) are shipped in
+`models/cv/rnn_lstm_bi2_100_mean/`, so step 5b only needs the last two
+commands to reproduce the RNN test result.
+
 ### 6. Redraw the figures (optional)
 
 ```bash
@@ -114,9 +157,27 @@ python -m src.preprocess --recordings-dir data/hidden --no-labels --cache-dir da
 python -m src.predict --recordings-dir data/hidden --cache-dir data/cache_hidden
 ```
 
-Writes `submission/predictions.csv`, one row per patient (`patient_id,murmur`).
+Writes `submission/predictions.csv`, one row per patient (`patient_id,murmur`),
+with the final CNN. The `.hea` files are optional: without them the duration is
+read from the `.wav`. To predict with the final RNN instead:
+
+```bash
+python -m src.final_v2 predict --name rnn --recordings-dir data/hidden --cache-dir data/cache_hidden \
+    --out submission/predictions_rnn.csv
+```
+
+The command warns if the number of predictions differs from the number of
+patient `.txt` files.
 
 ### Notebook (optional)
+
+`notebooks/ml2_heart_murmur2.ipynb` is the most recent notebook. Its RNN
+section 2.2.2 onwards (GRU/LSTM) was not run: those results come from
+`src/cv.py` (step 5b). `notebooks/ml2_heart_murmur.ipynb` is the earlier
+version. `notebooks/01_passo_a_passo_commit2.ipynb` is a record of the first
+pre-processing commit: it uses the first version of the split (658/142/142),
+in which 38 children with two IDs had their IDs in different subsets. That
+split was replaced before any model was trained.
 
 `notebooks/ml2_heart_murmur.ipynb` walks through the same steps with
 explanations: pre-processing, the CNN experiments, the RNN, and the final
@@ -127,6 +188,51 @@ section (2.2) trains its models when run.
 To run it on Google Colab, upload the repository folder (or clone it), open the
 notebook, run steps 1 to 3 in a cell with `!` in front of each command, and
 choose a GPU runtime if training.
+
+## Comparison with published results
+
+All numbers below are on the same task and metric (CirCor, Present/Unknown/
+Absent, WA 5/3/1).
+
+| Work | Protocol | WA |
+|---|---|---|
+| HearHeart (1st in the Challenge) | 5-fold CV on public data / hidden test | 0.793 +- 0.03 / 0.780 |
+| CUED_Acoustics (2nd) | 5-fold CV / hidden test | 0.798 / 0.776 |
+| HearTech+ (2nd) | 5-fold CV (best fold 0.853) / hidden test | 0.81 / 0.776 |
+| PathToMyHeart (4th) | single held-out split / hidden test | 0.780 / 0.771 |
+| Niizumi et al. 2024 (M2D) | 65/10/25 split, mean of 15 runs | 0.832 |
+| **this project** | 5-fold CV / single 142-patient test | 0.77-0.79 / 0.837-0.859 |
+
+Our cross-validation numbers are the comparable ones. The hidden test of the
+Challenge (top 0.78) is not comparable: it is the non-public 40% of CirCor.
+The Challenge "training" scores are in-sample and should not be compared
+either. Sources:
+[Challenge results](https://moody-challenge.physionet.org/2022/results/),
+[Reyna et al. 2023](https://journals.plos.org/digitalhealth/article?id=10.1371/journal.pdig.0000324),
+[HearHeart](https://physionet.org/files/challenge-2022/1.0.0/papers/CinC2022-165.pdf),
+[CUED_Acoustics](https://pmc.ncbi.nlm.nih.gov/articles/PMC11588198/),
+[HearTech+](https://physionet.org/files/challenge-2022/1.0.0/papers/CinC2022-439.pdf),
+[PathToMyHeart](https://arxiv.org/abs/2305.16691),
+[Niizumi et al.](https://arxiv.org/html/2404.17107v1).
+
+## Limitations
+
+- **One test split of 142 patients**: the 95% interval is about +-0.07.
+- **Unknown is almost never right** (recall 0.22 for the CNN, 0 for the RNN). It
+  is a recording-quality label, and the models split those patients between
+  Present and Absent. Its weight caps the loss at about 0.1 of WA.
+- **Patients with 1-3 recordings** score lower than those with 4 (test WA 0.76
+  against 0.90 for the CNN). So do infants (0.72). A hidden set with fewer
+  recordings per patient would score lower.
+- **Training is not bit-for-bit reproducible on a GPU.** Seeds change the
+  cross-validation WA by about 0.01.
+- **Checks done for leakage and shortcuts**:
+  - no child is in two subsets (`Additional ID`);
+  - no duplicated or near-duplicated audio across children;
+  - normalization statistics come from training patients only;
+  - classifiers that see only metadata (age, sex, campaign, number and
+    duration of recordings) score 0.46-0.55, the same as always predicting
+    Present.
 
 ## Task
 
@@ -221,7 +327,51 @@ Five ensembles (averaged recording probabilities, thresholds tuned on
 validation) were compared on validation; the average of the 3 CRNNs was best
 (0.824) and is the final model.
 
-**RNN** (Yunnie Zita): notebook section 2.2.
+**RNN** (Yunnie Zita; notebook section 2.2, `src/models.py:RNNClassifier`,
+`src/cv.py`). Same input as the CNN: the 4 s window is read as a sequence.
+Frames are averaged 4 by 4 (`time_pool`), so the sequence has 100 steps of
+40 ms. Same loss and class weights, SpecAugment, Adam (lr 1e-3, no weight
+decay), gradient clipping (norm 1), dropout 0.3, batch 64, at most 30 epochs,
+and early stopping with patience 6. Every variant was compared with 5-fold
+cross-validation, one seed. The values below are OOF WA, with thresholds
+tuned on the other folds:
+
+| Variant | CV WA |
+|---|---|
+| vanilla RNN, 100 steps, last state (400 steps in the notebook: val 0.549) | 0.561 |
+| GRU, 100 steps, last state | 0.762 |
+| bidirectional GRU, 100 steps, mean of the outputs | 0.767 |
+| ... same without SpecAugment | 0.749 |
+| ... 50 steps / 200 steps / 128 units / 2 layers | 0.770 / 0.747 / 0.756 / 0.775 |
+| bidirectional LSTM, 100 steps, mean of the outputs | 0.771 |
+| ... 200 steps / 128 units | 0.775 / 0.772 |
+| **bidirectional LSTM, 2 layers, 100 steps, mean** (final) | 0.788 (1 seed); 0.774 +- 0.010 (3 seeds); 0.782 (ensemble of the 3) |
+
+Why the vanilla RNN stays near the trivial classifier: its training loss does
+not go down (about 1.04, close to ln 3). It does overfit 200 windows, so the
+code is correct; the problem is optimization over long sequences (vanishing
+gradients). Gated units (GRU/LSTM) and shorter sequences fix it.
+
+The final RNN is the ensemble of the 15 models (5 folds x 3 seeds). Its
+hierarchical thresholds (0.5, 0.9) are tuned on the OOF predictions of all 800
+patients (`models/final_v2/rnn.json`). With t_unknown = 0.9 it never predicts
+Unknown on the test set.
+
+**Cross-validation of the CNN variants** (CRNN, one change at a time, one seed;
+same protocol as above):
+
+| Variant | CV WA |
+|---|---|
+| CRNN as in the final model | 0.773 |
+| early-stopping patience 10 instead of 6 | 0.789 |
+| MFCC + deltas instead of log-mel | 0.785 |
+| 6 s windows | 0.748 |
+
+Differences of about 0.01-0.015 are within the seed-to-seed spread (0.010 for
+the LSTM), so the final CNN was kept as it was. On the same predictions,
+taking the mean of the two most confident recordings (`top2`) instead of the
+maximum gave +0.01 to +0.015 for both CRNN and GRU (`src/aggregation.py`). It
+was not adopted, for the same reason. All rows are in `results/cv/summary.csv`.
 
 ## Repository structure
 
@@ -229,22 +379,28 @@ validation) were compared on validation; the average of the 3 CRNNs was best
 .
 ├── data/          dataset and cache (not versioned)
 ├── docs/          project statement
-├── models/        final model: 3 CRNN checkpoints and final_ensemble.json
+├── models/        final CNN: 3 CRNN checkpoints and final_ensemble.json;
+│                  final RNN: cv/rnn_lstm_bi2_100_mean/ (15 checkpoints) and final_v2/rnn.json
 ├── notebooks/     ml2_heart_murmur.ipynb (walkthrough of the whole project)
 ├── results/       tables and figures (see below)
 ├── slides/        presentation (PDF)
-├── splits/        patient-level train/val/test split (shared by the group)
+├── splits/        patient-level train/val/test split (shared by the group);
+│                  cv_folds.csv: 5 folds of the train + validation patients
 ├── src/
 │   ├── data.py              recordings and labels, patient split, windowed dataset
 │   ├── features.py          filtering, log-mel and MFCC
 │   ├── preprocess.py        feature cache, split and training statistics
 │   ├── eda.py               exploration figures and data summary
 │   ├── evaluate.py          weighted accuracy, confusion matrix, window -> patient
-│   ├── models.py            2D CNN, 1D CNN, CRNN, ResNet18
+│   ├── models.py            2D CNN, 1D CNN, CRNN, ResNet18, RNN (RNN/GRU/LSTM)
 │   ├── train.py             SpecAugment, training loop, checkpoints
 │   ├── experiments.py       the 8 CNN experiments and the 5 ensembles
 │   ├── final_evaluation.py  ensemble choice and test-set evaluation
 │   ├── plots.py             training curves and results chart
+│   ├── fasttrain.py         training with the windows in GPU memory (used by cv.py)
+│   ├── cv.py                5-fold cross-validation on train + validation
+│   ├── aggregation.py       recording -> patient rules compared on OOF predictions
+│   ├── final_v2.py          cross-validation ensembles: build, test, predict (final RNN)
 │   └── predict.py           predictions on the hidden data
 └── submission/    predictions on the hidden data
 ```
@@ -262,6 +418,8 @@ validation) were compared on validation; the average of the 3 CRNNs was best
 | `figures/training/` | training curves of the 24 runs |
 | `figures/confusion_matrix_test.png` | confusion matrix of the final model on the test set |
 | `data_summary.csv`, other figures | data exploration (`src/eda.py`) |
+| `cv/summary.csv`, `cv/<config>/` | cross-validation: OOF WA of every configuration, OOF probabilities, histories |
+| `final_v2/` | final RNN on the test set: metrics with 95% CI, predictions, confusion matrix |
 
 ## Using the code from Python
 

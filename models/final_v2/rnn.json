@@ -1,0 +1,33 @@
+{
+  "name": "rnn",
+  "description": "RNN: 2-layer bidirectional LSTM (64 units) over 100 steps of 40 ms, mean of the outputs; ensemble of 5 CV folds x 3 seeds",
+  "members": [
+    "rnn_lstm_bi2_100_mean"
+  ],
+  "seeds": [
+    42,
+    1,
+    2
+  ],
+  "models": [
+    "models/cv/rnn_lstm_bi2_100_mean/fold0_seed42.pt",
+    "models/cv/rnn_lstm_bi2_100_mean/fold0_seed1.pt",
+    "models/cv/rnn_lstm_bi2_100_mean/fold0_seed2.pt",
+    "models/cv/rnn_lstm_bi2_100_mean/fold1_seed42.pt",
+    "models/cv/rnn_lstm_bi2_100_mean/fold1_seed1.pt",
+    "models/cv/rnn_lstm_bi2_100_mean/fold1_seed2.pt",
+    "models/cv/rnn_lstm_bi2_100_mean/fold2_seed42.pt",
+    "models/cv/rnn_lstm_bi2_100_mean/fold2_seed1.pt",
+    "models/cv/rnn_lstm_bi2_100_mean/fold2_seed2.pt",
+    "models/cv/rnn_lstm_bi2_100_mean/fold3_seed42.pt",
+    "models/cv/rnn_lstm_bi2_100_mean/fold3_seed1.pt",
+    "models/cv/rnn_lstm_bi2_100_mean/fold3_seed2.pt",
+    "models/cv/rnn_lstm_bi2_100_mean/fold4_seed42.pt",
+    "models/cv/rnn_lstm_bi2_100_mean/fold4_seed1.pt",
+    "models/cv/rnn_lstm_bi2_100_mean/fold4_seed2.pt"
+  ],
+  "t_present": 0.5,
+  "t_unknown": 0.9,
+  "oof_wa_tuned": 0.7872200263504612,
+  "oof_wa_cv": 0.7819499341238472
+}
