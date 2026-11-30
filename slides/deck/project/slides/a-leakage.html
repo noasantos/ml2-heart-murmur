@@ -2,6 +2,6 @@
 <p class="eyebrow">Appendix</p>
 <h2 class="title">Leakage and shortcut checks</h2>
 <table class="tbl"><tr><th style="width:30%">Check</th><th style="width:58%">What we found</th><th style="width:12%">Status</th></tr><tr><td>Same child in two subsets</td><td>70 children with two IDs grouped (an older split had 76 IDs crossing)</td><td>fixed</td></tr><tr><td>Duplicated audio across children</td><td>none found</td><td>ok</td></tr><tr><td>Normalisation statistics</td><td>training children only</td><td>ok</td></tr><tr><td>Metric implementation</td><td>identical to the official PhysioNet 2022 code</td><td>ok</td></tr><tr><td>Shortcuts in metadata</td><td>age, sex, campaign, number/duration of recordings: WA 0.46–0.55</td><td>ok</td></tr><tr><td>Test set used for a decision</td><td>never: read once per final model</td><td>ok</td></tr><tr><td>Reproducibility</td><td>clean clone reproduces the CNN test WA exactly (probabilities within 3e-6)</td><td>ok</td></tr></table>
-<div class="foot"><p class="src">Source: README.md (Limitations), docs/falas_apresentacao.md</p><p class="pg">15</p></div>
+<div class="foot"><p class="src">Source: README.md (Limitations), docs/falas_apresentacao.md</p><p class="pg">14</p></div>
 <aside>Apêndice: verificações de vazamento de dados e atalhos.</aside>
 </section>

@@ -104,27 +104,24 @@ TODOS (40 s, uma frase cada).
 TELMA: as duas famílias empatam; todas as variantes ficaram dentro da variação entre seeds. O limite são os dados.
 YUNNIE: o ponto fraco comum é o Unknown. Não é um som, é uma etiqueta de qualidade da gravação; trabalho futuro: um detetor de qualidade que pede nova gravação em vez de adivinhar.
 NOA: crianças com menos gravações têm nota mais baixa (0.76 contra 0.90). Num conjunto escondido com menos válvulas por criança esperamos uma nota mais baixa.
+FECHO (Noa): “Obrigada, ficamos para perguntas.” O slide fica neste resumo durante as perguntas.
 
-## 14. Thank you.
-
-Perguntas. Prováveis: porquê o máximo sobre as válvulas; porquê o teste é mais alto do que a validação; porque a RNN simples falha; o que fariam com mais tempo. Os slides de apêndice têm as tabelas completas.
-
-## 15. Leakage and shortcut checks
+## 14. Leakage and shortcut checks
 
 Apêndice: verificações de vazamento de dados e atalhos.
 
-## 16. Every cross-validated variant, out-of-fold
+## 15. Every cross-validated variant, out-of-fold
 
 Apêndice: todas as variantes em validação cruzada (5 folds por criança, 1 seed salvo indicado). Diferenças de 0.01–0.015 estão dentro da variação entre seeds (0.010 na LSTM). Verde = família CNN, roxo = RNN. 100 passos = frames médios 4 a 4 (40 ms).
 
-## 17. Training settings, side by side
+## 16. Training settings, side by side
 
 Apêndice: hiperparâmetros. A RNN usa o mesmo ciclo de treino da CNN (src/train.py), para a comparação ser justa.
 
-## 18. Published results on the same task and metric
+## 17. Published results on the same task and metric
 
 Apêndice: comparação com a literatura. Os números comparáveis são os de validação cruzada nos dados públicos.
 
-## 19. Single models on the test set do not follow validation
+## 18. Single models on the test set do not follow validation
 
 Apêndice: cada modelo individual no teste, só como referência. A ordem no teste não segue a da validação: com 142 crianças, o teste é uma medição ruidosa.

@@ -1,6 +1,6 @@
 # Slides (10-minute presentation, 3 and 10 December 2026)
 
-- **PDF to submit:** `ml2_heart_murmur_slides.pdf` (14 slides + 5 appendix slides, 1920×1080).
+- **PDF to submit:** `ml2_heart_murmur_slides.pdf` (13 slides + 5 appendix slides, 1920×1080).
 - **Live deck (with animations, speaker notes, editable):** the claude.ai Slides artifact
   “Heart murmur detection — ML II” (private to Noa; share it from the page). It can also export PDF/PPTX
   (Share › Export).

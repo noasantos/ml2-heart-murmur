@@ -582,23 +582,9 @@ S.append(("takeaways", slide("takeaways", 13, CH["judge"], "What we take away", 
 """TODOS (40 s, uma frase cada).
 TELMA: as duas famílias empatam; todas as variantes ficaram dentro da variação entre seeds. O limite são os dados.
 YUNNIE: o ponto fraco comum é o Unknown. Não é um som, é uma etiqueta de qualidade da gravação; trabalho futuro: um detetor de qualidade que pede nova gravação em vez de adivinhar.
-NOA: crianças com menos gravações têm nota mais baixa (0.76 contra 0.90). Num conjunto escondido com menos válvulas por criança esperamos uma nota mais baixa.""",
+NOA: crianças com menos gravações têm nota mais baixa (0.76 contra 0.90). Num conjunto escondido com menos válvulas por criança esperamos uma nota mais baixa.
+FECHO (Noa): “Obrigada, ficamos para perguntas.” O slide fica neste resumo durante as perguntas.""",
 "Source: results/cv/summary.csv, results/test_metrics.json, README.md (Limitations)")))
-
-# 14 — thanks ------------------------------------------------------------------------------------------------------
-thanks_wave = waveform_svg(signal["present"]["filtered"], 1920, 220, RED, opacity=0.9, label="Heart recording with a murmur")
-score = [("CNN · test", f3(test_metrics["weighted_accuracy"]), CNN), ("RNN · test", f3(rnn_test) + ("*" if rnn_prov else ""), RNN),
-         ("Cross-validation", f"{min(cnn_cv, float(rnn_cv_row['ens_wa_cv']) if rnn_cv_row else cnn_cv):.2f}–{max(cnn_cv, float(rnn_cv_row['ens_wa_cv']) if rnn_cv_row else cnn_cv):.2f}", PAPER)]
-sc = "".join(f'<div class="sc"><p class="sck">{a}</p><p class="scv" style="color:{c}">{b}</p></div>' for a, b, c in score)
-S.append(("thanks", f'''<section id="thanks" class="s dark" data-transition="fade">
-<div class="cover-wave low rise" style="--i:1">{thanks_wave}</div>
-<p class="eyebrow light">Questions</p>
-<h1 class="hero-title rise" style="--i:0">Thank you.</h1>
-<div class="scores rise" style="--i:2">{sc}</div>
-{footer(14, "Code, results and every number: github.com repository, README.md")}
-<aside>{esc("Perguntas. Prováveis: porquê o máximo sobre as válvulas; porquê o teste é mais alto do que a validação; porque a RNN simples falha; o que fariam com mais tempo. Os slides de apêndice têm as tabelas completas.")}</aside>
-</section>
-'''))
 
 # ---------------------------------------------------------------- appendix
 leak = [
@@ -611,7 +597,7 @@ leak = [
     ("Reproducibility", "clean clone reproduces the CNN test WA exactly (probabilities within 3e-6)", "ok"),
 ]
 trs = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in leak)
-S.append(("a-leakage", slide("a-leakage", 15, CH["app"], "Leakage and shortcut checks",
+S.append(("a-leakage", slide("a-leakage", 14, CH["app"], "Leakage and shortcut checks",
 f'<table class="tbl"><tr><th style="width:30%">Check</th><th style="width:58%">What we found</th><th style="width:12%">Status</th></tr>{trs}</table>',
 "Apêndice: verificações de vazamento de dados e atalhos.", "Source: README.md (Limitations), docs/falas_apresentacao.md")))
 
@@ -629,7 +615,7 @@ for k, r in sorted(cv.items(), key=lambda kv: -float(kv[1]["ens_wa_cv"])):
     v = float(r["ens_wa_cv"])
     is_cnn = k.startswith("crnn")
     cvrows.append(dict(label=cvlabels.get(k, k), mean=v, point=True, color=CNN if is_cnn else RNN, filled=True, val=f3(v)))
-S.append(("a-cv", slide("a-cv", 16, CH["app"], "Every cross-validated variant, out-of-fold",
+S.append(("a-cv", slide("a-cv", 15, CH["app"], "Every cross-validated variant, out-of-fold",
 dotplot(cvrows, 0.54, 0.80, 900, [0.55, 0.60, 0.65, 0.70, 0.75, 0.80], label_w=440, val_w=120, row_h=31, cls="tight"),
 "Apêndice: todas as variantes em validação cruzada (5 folds por criança, 1 seed salvo indicado). Diferenças de 0.01–0.015 estão dentro da variação entre seeds (0.010 na LSTM). Verde = família CNN, roxo = RNN. 100 passos = frames médios 4 a 4 (40 ms).",
 "Source: results/cv/summary.csv")))
@@ -646,7 +632,7 @@ hp = [
     ("Thresholds", f"t_P {tp:.2f}, t_U {tu:.2f}", f"t_P {fin['t_present']:.2f}, t_U {fin['t_unknown']:.2f}"),
 ]
 trs = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in hp)
-S.append(("a-hparams", slide("a-hparams", 17, CH["app"], "Training settings, side by side",
+S.append(("a-hparams", slide("a-hparams", 16, CH["app"], "Training settings, side by side",
 f'<table class="tbl"><tr><th style="width:22%">Setting</th><th style="width:39%">CNN (3 × CRNN)</th><th style="width:39%">RNN (3 × bi-GRU)</th></tr>{trs}</table>',
 "Apêndice: hiperparâmetros. A RNN usa o mesmo ciclo de treino da CNN (src/train.py), para a comparação ser justa.",
 "Source: src/experiments.py, src/models.py, notebook §2.2")))
@@ -660,7 +646,7 @@ lit = [
     ("This project", "5-fold CV / 142-child test", f"0.77–0.79 / {f3(test_metrics['weighted_accuracy'])}"),
 ]
 trs = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in lit)
-S.append(("a-literature", slide("a-literature", 18, CH["app"], "Published results on the same task and metric",
+S.append(("a-literature", slide("a-literature", 17, CH["app"], "Published results on the same task and metric",
 f'<table class="tbl"><tr><th style="width:36%">Work</th><th style="width:36%">Protocol</th><th style="width:28%">WA</th></tr>{trs}</table>'
 '<p class="cap">Our cross-validation numbers are the comparable ones; the Challenge hidden test is the non-public 40% of CirCor.</p>',
 "Apêndice: comparação com a literatura. Os números comparáveis são os de validação cruzada nos dados públicos.",
@@ -672,7 +658,7 @@ lab = {"cnn_specaug": "2D CNN", "cnn1d_specaug": "1D CNN", "resnet18_specaug": "
 pts = sorted(((float(r["val_wa"]), float(r["test_wa"]), r["experiment"], r["seed"]) for r in tpm), key=lambda t: -t[1])
 rows = [dict(label=f'{lab[e]} · seed {s}', seeds=[t], mean=v, point=False, color=CNN, filled=True,
              val=f"val {f3(v)} · test {f3(t)}") for v, t, e, s in pts]
-S.append(("a-testnoise", slide("a-testnoise", 19, CH["app"], "Single models on the test set do not follow validation",
+S.append(("a-testnoise", slide("a-testnoise", 18, CH["app"], "Single models on the test set do not follow validation",
 dotplot(rows, 0.74, 0.87, 820, [0.75, 0.78, 0.81, 0.84, 0.87], label_w=380, val_w=380, row_h=34, cls="tight") +
 '<p class="cap">Dot: test WA (reference only) · bar: validation WA · sorted by test</p>',
 "Apêndice: cada modelo individual no teste, só como referência. A ordem no teste não segue a da validação: com 142 crianças, o teste é uma medição ruidosa.",
@@ -848,12 +834,6 @@ b {{ font-weight: 600; }}
 .tkh {{ font-family: var(--serif); font-size: 52px; line-height: 1.05; color: var(--ink); }}
 .tkd {{ font-size: 28px; color: var(--body); line-height: 1.3; max-width: 1450px; }}
 .tkf {{ font-family: var(--mono); font-size: 24px; color: var(--muted); }}
-
-/* thanks */
-.scores {{ display: flex; gap: 96px; margin-top: 56px; }}
-.sc {{ display: flex; flex-direction: column; gap: 4px; }}
-.sck {{ font-family: var(--mono); font-size: 24px; color: #9C948A; text-transform: uppercase; letter-spacing: 1px; }}
-.scv {{ font-family: var(--serif); font-size: 96px; line-height: 1; }}
 
 /* tables */
 .tbl {{ font-size: 26px; color: var(--ink); }}
