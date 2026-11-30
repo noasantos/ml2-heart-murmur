@@ -162,12 +162,16 @@ b { font-weight: 600; }
 .compact .fv { font-size: 24px; }
 .facts3 .fv { font-size: 24px; }
 
-/* takeaways */
-.tk { display: flex; gap: 36px; align-items: flex-start; border-top: 2px solid var(--rule); padding-top: 24px; }
-.tkn { font-family: var(--serif); font-size: 112px; line-height: 0.8; color: var(--red); width: 70px; }
-.tkh { font-family: var(--serif); font-size: 52px; line-height: 1.05; color: var(--ink); }
-.tkd { font-size: 28px; color: var(--body); line-height: 1.3; max-width: 1450px; }
-.tkf { font-family: var(--mono); font-size: 24px; color: var(--muted); }
-
-/* tables */
-.tbl { font-size: 26px; color: var(--ink); }
+/* window -> child + protocol (compact) */
+.vrow.sm { padding: 4px 16px; }
+.vrow.sm .vl { width: 190px; font-size: 28px; }
+.vrow.sm .vp { width: 230px; }
+.rulebox.sm { padding: 24px 32px; }
+.rule.sm .rn { font-size: 40px; }
+.blk.sm { padding: 10px 22px; gap: 0; }
+.blk.sm .bv { font-size: 56px; }
+.brace.sm { padding-top: 8px; }
+.brace.sm p { font-size: 24px; }
+.checks { gap: 40px; margin-top: 8px; }
+.ck { font-size: 24px; color: var(--body); }
+.ck span { font-weight: 700; }

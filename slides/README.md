@@ -1,6 +1,6 @@
 # Slides (10-minute presentation, 3 and 10 December 2026)
 
-- **PDF to submit:** `ml2_heart_murmur_slides.pdf` (13 slides + 4 appendix slides, 1920×1080).
+- **PDF to submit:** `ml2_heart_murmur_slides.pdf` (10 slides, 1920×1080; no appendix: the group limit is 10 slides).
 - **Live deck (with animations, speaker notes, editable):** the claude.ai Slides artifact
   “Heart murmur detection — ML II” (private to Noa; share it from the page). It can also export PDF/PPTX
   (Share › Export).
@@ -10,10 +10,10 @@
 
 | Chapter | Slides | Who | Time |
 |---|---|---|---|
-| 01 Listen: task, metric, signal, window → patient, protocol | 1–5 | Noa | ~3 min |
-| 02 See: CNN experiments, CRNN, CNN result | 6–8 | Telma | ~2.5 min |
-| 03 Remember: RNN cells, tuning, RNN result | 9–11 | Yunnie | ~2.5 min |
-| 04 Judge: how to read the numbers, takeaways | 12–13 | Noa, then one line each | ~1.5 min |
+| 01 Listen: task and metric, signal, window → child + protocol | 1–4 | Noa | ~2.5 min |
+| 02 See: CNN experiments, CRNN, CNN result | 5–7 | Telma | ~2.5 min |
+| 03 Remember: RNN experiments, final RNN | 8–9 | Yunnie | ~2 min |
+| 04 Judge: comparison, limitations, future work | 10 | Noa, then one line each | ~1.5 min |
 
 ## Rebuild
 

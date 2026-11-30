@@ -213,7 +213,6 @@ CH = {
     "see": "02 · See — Telma Freitas",
     "remember": "03 · Remember — Yunnie Zita",
     "judge": "04 · Judge — Noa dos Santos",
-    "app": "Appendix",
 }
 PROV = '<span class="prov">provisional</span>' if rnn_prov else ""
 CPROV = '<span class="prov cnnp">provisional: hyperparameter search in progress</span>' if cnn_prov else ""
@@ -292,75 +291,58 @@ Escolhas e porquê:
 5) Etiqueta por gravação: se o sopro não foi ouvido naquela válvula, essa gravação treina como Absent.""",
 "Source: CirCor recordings 49574_TV, 2530_TV via src/features.py; results/data_summary.csv")))
 
-# 4 — aggregate -------------------------------------------------------------------------------------
+# 4 — window → child, and the protocol ------------------------------------------------------------
 loc_name = {"AV": "aortic", "PV": "pulmonary", "TV": "tricuspid", "MV": "mitral"}
 vrows = []
 for i, r in enumerate(oof):
     loc = r["recording_id"].split("_")[1]
     p = [float(r["p_Present"]), float(r["p_Unknown"]), float(r["p_Absent"])]
     hit = p[0] >= test_metrics["final_model"]["t_present"]
-    segs = "".join(f'<div class="seg" style="width:{v * 640:.0f}px;height:52px;background:{CLS[c]}"></div>' for c, v in zip(CLASSES, p))
-    vrows.append(f'<div class="vrow rise{" hit" if hit else ""}" style="--i:{i}"><p class="vl">{loc} <span class="dim">{loc_name[loc]}</span></p>'
+    segs = "".join(f'<div class="seg" style="width:{v * 400:.0f}px;height:36px;background:{CLS[c]}"></div>' for c, v in zip(CLASSES, p))
+    vrows.append(f'<div class="vrow sm rise{" hit" if hit else ""}" style="--i:{i}"><p class="vl">{loc} <span class="dim">{loc_name[loc]}</span></p>'
                  f'<div class="stack">{segs}</div><p class="vp{" strong" if hit else ""}">P(Present) {p[0]:.2f}</p></div>')
 tp, tu = test_metrics["final_model"]["t_present"], test_metrics["final_model"]["t_unknown"]
 rules = [
-    ("Window → recording:", "mean of its windows"),
-    ("any valve P(Present) ≥ t<sub>P</sub>", "→ Present"),
-    ("else any P(Unknown) ≥ t<sub>U</sub>", "→ Unknown"),
+    ("recording =", "mean of its windows"),
+    (f"any valve P(Present) ≥ {tp:.2f}", "→ Present"),
+    (f"else any P(Unknown) ≥ {tu:.2f}", "→ Unknown"),
     ("else", "→ Absent"),
 ]
-rl = "".join(f'<div class="rule rise" style="--i:{i + 4}"><p class="rn">{i + 1}</p><p class="rt">{a} <b>{b}</b></p></div>' for i, (a, b) in enumerate(rules))
-body = f'''<div class="row gap64">
-<div class="col gap16" style="width:1000px">
-<p class="cap">Child 33151, Present (murmur noted at MV, TV): out-of-fold CRNN probabilities</p>
+rl = "".join(f'<div class="rule sm rise" style="--i:{i + 4}"><p class="rn">{i + 1}</p><p class="rt">{a} <b>{b}</b></p></div>' for i, (a, b) in enumerate(rules))
+def block(name, s_, w, color, i):
+    return (f'<div class="blk sm rise" style="--i:{i};width:{w:.0f}px;background:{color}"><p class="bn">{name}</p><p class="bv">{split_n[s_]}</p></div>')
+full = 1664 - 2 * 16
+wt, wv, wte = (split_n[s_] / n_pat * full for s_ in ("train", "val", "test"))
+checks = ["70 children with two IDs grouped", "train-only normalisation", "official metric code", "no metadata shortcut"]
+ck = "".join(f'<p class="ck"><span style="color:{CNN}">✓</span> {c}</p>' for c in checks)
+body = f'''<div class="col gap24">
+<div class="row gap64">
+<div class="col gap8" style="width:900px">
+<p class="cap">Child 33151, Present (murmur at MV, TV), out-of-fold</p>
 {"".join(vrows)}
-<div class="legend small">{"".join(f'<p class="lg"><span style="color:{CLS[c]}">●</span> P({c})</p>' for c in CLASSES)}</div>
 </div>
-<div class="col gap16 rulebox" style="width:600px"><p class="kicker">Decision rule</p>{rl}
-<p class="cap">Tuned on validation. CNN: t<sub>P</sub> {tp:.2f}, t<sub>U</sub> {tu:.2f}</p></div>
-</div>'''
-S.append(("aggregate", slide("aggregate", 4, CH["listen"], "A murmur may be audible at one valve only, so <i>any</i> valve can flag the child", body,
-f"""NOA (35 s). Como passamos de janelas para uma previsão por criança.
-Primeiro, a probabilidade de uma gravação é a média das suas janelas de 4 s.
-Depois, uma regra hierárquica sobre as válvulas: se alguma válvula tem P(Present) acima de t_P, a criança é Present; senão, se alguma tem P(Unknown) acima de t_U, é Unknown; senão é Absent.
-Porquê o máximo e não a média: o sopro pode ouvir-se só numa válvula. Este exemplo é real (previsões fora do fold): três válvulas parecem normais, só a tricúspide dispara com 0.79, e a regra apanha o sopro. Com a média, perdíamos esta criança.
-Os limiares são escolhidos na validação, nunca no teste. Testámos outras regras (média, top-2) em validação cruzada: top-2 deu +0.01, dentro do ruído, por isso não mudámos.""",
-"Source: results/cv/crnn/oof_ensemble.csv, results/test_metrics.json")))
-
-# 5 — protocol ----------------------------------------------------------------------------------------
-def block(name, n, s, w, color, i):
-    c = counts[s]
-    return (f'<div class="blk rise" style="--i:{i};width:{w}px;background:{color}"><p class="bn">{name}</p><p class="bv">{n}</p>'
-            f'<p class="bc">{c["Present"]} P · {c["Unknown"]} U · {c["Absent"]} A</p></div>')
-full = 1664 - 2 * 24
-wt, wv, wte = (split_n[s] / n_pat * full for s in ("train", "val", "test"))
-checks = [
-    "no child in two subsets (70 children have two IDs, grouped)",
-    "normalisation statistics from training children only",
-    "metric identical to the official PhysioNet 2022 code",
-    "metadata-only models score 0.46–0.55: no shortcut",
-]
-ck = "".join(f'<div class="chk rise" style="--i:{i + 6}"><x-icon name="Check" style="color:{CNN};width:36px;height:36px"></x-icon><p>{c}</p></div>' for i, c in enumerate(checks))
-body = f'''<div class="col gap32">
-<div class="row gap24">
-{block("Train", split_n["train"], "train", wt, INK, 0)}
-{block("Validation", split_n["val"], "val", wv, "#3A3540", 1)}
-{block("Test", split_n["test"], "test", wte, RED, 2)}
+<div class="col gap8 rulebox sm" style="width:700px"><p class="kicker">Decision rule · tuned on validation</p>{rl}</div>
 </div>
-<div class="row gap24">
-<div class="brace rise" style="--i:3;width:{wt + wv + 24:.0f}px"><p><b>5-fold cross-validation by child</b> on these {split_n["train"] + split_n["val"]}: thresholds chosen on 4 folds, scored on the 5th</p></div>
-<div class="brace red rise" style="--i:4;width:{wte:.0f}px"><p><b>Locked.</b> Read once per final model</p></div>
+<div class="col gap8">
+<div class="row gap16">
+{block("Train", "train", wt, INK, 8)}
+{block("Validation", "val", wv, "#3A3540", 9)}
+{block("Test", "test", wte, RED, 10)}
 </div>
-<p class="cap rise" style="--i:5">{n_pat} patient IDs · split 70/15/15 by child, stratified by label · every choice (architecture, epochs, thresholds, ensemble) made above the red line</p>
-<div class="grid2">{ck}</div>
-</div>'''
-S.append(("protocol", slide("protocol", 5, CH["listen"], "The test set decided nothing", body,
-"""NOA (40 s). O protocolo. Dividimos por criança, não por gravação, estratificado pela etiqueta: 654 treino, 146 validação, 142 teste.
-Detalhe que encontrámos na auditoria: 70 crianças foram a duas campanhas e têm dois IDs (coluna Additional ID). Agrupámo-las, para a mesma criança nunca estar em treino e teste. Um split antigo tinha 76 IDs nessa situação; foi corrigido.
-Todas as decisões (arquitetura, época do early stopping, limiares, ensemble) foram tomadas em validação ou em validação cruzada de 5 folds nos 800 de treino+validação. O teste foi lido uma vez por modelo final.
-Verificámos também: normalização só com o treino, métrica igual ao código oficial, e modelos só com metadados (idade, sexo, número de gravações) não passam do trivial. Num clone limpo reproduzimos o resultado do teste exatamente.
+<div class="row gap16">
+<div class="brace sm rise" style="--i:11;width:{wt + wv + 16:.0f}px"><p><b>5-fold CV by child</b> on these {split_n["train"] + split_n["val"]}: every choice made here</p></div>
+<div class="brace sm red rise" style="--i:12;width:{wte:.0f}px"><p><b>Read once</b></p></div>
+</div>
+<div class="row checks rise" style="--i:13">{ck}</div>
+</div></div>'''
+S.append(("patient", slide("patient", 4, CH["listen"], "<i>Any</i> valve can flag the child; the test decided nothing", body,
+f"""NOA (60 s). Como passamos de janelas para uma previsão por criança, e como medimos.
+Primeiro, a probabilidade de uma gravação é a média das suas janelas de 4 s. Depois, uma regra hierárquica sobre as válvulas: se alguma tem P(Present) acima de {tp:.2f}, a criança é Present; senão, se alguma tem P(Unknown) acima de {tu:.2f}, é Unknown; senão é Absent.
+Porquê o máximo e não a média: o sopro pode ouvir-se só numa válvula. Este exemplo é real (previsões fora do fold): três válvulas parecem normais, só a tricúspide dispara com 0.79, e a regra apanha o sopro. Com a média, perdíamos esta criança. Testámos média e top-2 em validação cruzada: top-2 deu +0.01, dentro do ruído.
+Em baixo, o protocolo. Dividimos por criança, estratificado pela etiqueta: 654 treino, 146 validação, 142 teste. Na auditoria encontrámos 70 crianças com dois IDs (foram a duas campanhas); agrupámo-las para nunca estarem em treino e teste.
+Todas as escolhas (arquitetura, época, limiares, ensemble) foram feitas em validação ou em validação cruzada de 5 folds nos 800. O teste foi lido uma vez por modelo final. Normalização só com o treino, métrica igual ao código oficial, e modelos só com metadados não passam do trivial.
 Agora a Telma apresenta a CNN.""",
-"Source: splits/patient_split.csv, splits/cv_folds.csv, README.md (Limitations)")))
+"Source: results/cv/crnn/oof_ensemble.csv, results/test_metrics.json, splits/patient_split.csv")))
 
 # 6 — CNN journey -----------------------------------------------------------------------------------------
 journey = [
@@ -380,7 +362,7 @@ for name, lab, verdict, kept in journey:
                      filled=kept, val=f'{f3(s["mean"])} ± {s["std"]:.3f}', note=verdict, strong=verdict == "final"))
 body = dotplot(rows, 0.72, 0.84, 760, [0.72, 0.76, 0.80, 0.84], label_w=430, val_w=250, note_w=160, row_h=52)
 body += f'<p class="cap">Dots: seeds 42, 1, 2 · bar: mean · line: ± 1 std · filled: kept</p>'
-S.append(("cnn-journey", slide("cnn-journey", 6, CH["see"], "Each idea was kept only if it beat the spread between seeds", body,
+S.append(("cnn-journey", slide("cnn-journey", 5, CH["see"], "Each idea was kept only if it beat the spread between seeds", body,
 """TELMA (60 s). Cada linha é uma experiência, cada ponto uma seed. Só mantivemos uma ideia se a melhoria fosse maior do que a variação entre seeds.
 Começámos com uma CNN 2D simples (4 blocos, 98 mil parâmetros): 0.749.
 SpecAugment: durante o treino escondemos faixas de frequência e de tempo; o modelo não pode depender de um detalhe. Subiu pouco (0.759) mas reduziu a variação.
@@ -412,7 +394,7 @@ for i, (n, lab) in enumerate(cmp):
               f'<p class="d">± {s["std"]:.3f} validation WA</p><p class="d">{kfmt(s["params"])} weights · {s["sec"]:.0f} s/epoch</p></div>')
 ratio = exp_stats("resnet18_specaug")["params"] / exp_stats("crnn_specaug")["params"]
 body = f'<div class="col gap48"><div class="arch">{ab}</div><div class="cards4">{cards}</div></div>'
-S.append(("cnn-crnn", slide("cnn-crnn", 7, CH["see"], f"Sound is a sequence: the CRNN wins with {ratio:.0f}× fewer weights", body,
+S.append(("cnn-crnn", slide("cnn-crnn", 6, CH["see"], f"Sound is a sequence: the CRNN wins with {ratio:.0f}× fewer weights", body,
 f"""TELMA (50 s). O modelo final da CNN, o CRNN.
 A entrada é a janela log-mel, 64 bandas por 400 frames. Três blocos Conv1d: o filtro tem 5 frames (50 ms) e cobre todas as bandas; cada bloco tem BatchNorm, ReLU e max-pooling que divide o tempo por 2. No fim temos 50 passos de 80 ms com 128 features.
 A CNN encontra padrões curtos; a GRU bidirecional lê esses padrões por ordem, nos dois sentidos, e por isso sabe onde está o som entre dois batimentos.
@@ -439,7 +421,7 @@ body = f'''<div class="row gap64">
 {confusion(cm_cnn, CNN)}
 <div class="row gap16">{recl}</div>
 </div></div>'''
-S.append(("cnn-result", slide("cnn-result", 8, CH["see"], "Three CRNNs averaged: errors lean to Present, on purpose", body,
+S.append(("cnn-result", slide("cnn-result", 7, CH["see"], "Three CRNNs averaged: errors lean to Present, on purpose", body,
 f"""TELMA (50 s). Comparámos 5 ensembles na validação, definidos antes de ver os resultados. Cada seed erra de forma diferente, por isso a média das 3 CRNN é melhor do que qualquer uma sozinha: 0.824. Misturar arquiteturas (CRNN + ResNet18 + 1D CNN) não ajudou.
 No teste, lido uma vez: WA {f3(test_metrics['weighted_accuracy'])}, intervalo de confiança 95% por bootstrap de crianças 0.78–0.92.
 Leitura da matriz (linhas = previsão, colunas = verdade): encontramos 28 de 29 Present. Os erros vão para o lado do Present (7 Absent previstos como Present): é de propósito, porque a métrica pesa um sopro falhado 5 vezes mais. Os limiares escolhidos na validação trocam falsos alarmes por quase nenhum sopro perdido.
@@ -447,61 +429,37 @@ O ponto fraco: Unknown, só 2 de 9. Unknown não é um som, é uma etiqueta de q
 Agora a Yunnie com a RNN.""",
 "Source: results/ensembles.csv, results/test_metrics.json, README.md (CI)")))
 
-# 9 — RNN gates --------------------------------------------------------------------------------------------
-rows = []
-for name, cell, steps in [("rnn_400", "Simple RNN", 400), ("rnn_200", "Simple RNN", 200), ("gru_400", "GRU", 400),
-                          ("gru_200", "GRU", 200), ("lstm_400", "LSTM", 400), ("lstm_200", "LSTM", 200)]:
-    st = rnn_stats(name)
-    gated = cell != "Simple RNN"
-    rows.append(dict(label=f"{cell}, {steps} steps", seeds=st["seeds"], mean=st["mean"], std=st["std"],
-                     color=RNN if gated else GREY, filled=gated, val=f'{f3(st["mean"])} ± {st["std"]:.3f}'))
-gain = mean([rnn_stats(n)["mean"] for n in ("gru_400", "gru_200", "lstm_400", "lstm_200")]) - mean([rnn_stats(n)["mean"] for n in ("rnn_400", "rnn_200")])
-plot = dotplot(rows, 0.45, 0.85, 640, [0.45, 0.55, 0.65, 0.75, 0.85], label_w=330, val_w=230, row_h=64, ref=rnn1["baseline_always_present_val"])
-body = f"""<div class="row gap64">
-<div class="col gap16" style="width:1230px">{plot}
-<p class="cap">Validation WA: dots = seeds 42, 1, 2 · bar = mean · line = ± 1 std. Dashed: always Present ({rnn1["baseline_always_present_val"]:.3f}).</p></div>
-<div class="col gap24 sidecard rise" style="--i:7;width:370px">
-<p class="kicker">Why the simple RNN fails</p>
-<p class="sd">Training loss stays at <b>{rnn1["train_loss_plateau"]:.2f}</b> ≈ ln 3 = {rnn1["ln3"]:.2f}: it is guessing.</p>
-<p class="sd">Yet it memorises 200 windows (loss {rnn1["overfits_200_windows_loss"]}), so the code is right.</p>
-<p class="sd">The gradient fades over 400 steps. Gates keep it alive: <b>+{gain:.2f}</b>.</p>
-</div></div>"""
-S.append(("rnn-gates", slide("rnn-gates", 9, CH["remember"], "Without gates the network forgets: a simple RNN stays near chance", body,
-f"""YUNNIE (60 s). Na RNN, a mesma janela log-mel é lida como uma sequência: 400 passos de 10 ms, cada passo um vetor de 64 bandas (ou 200 passos, juntando frames 2 a 2).
-Primeira pergunta: que célula recorrente? Mudámos só a célula, com o mesmo protocolo da CNN (3 seeds, SpecAugment, gradient clipping).
-A RNN simples fica em {f3(rnn_stats('rnn_400')['mean'])} e {f3(rnn_stats('rnn_200')['mean'])}, perto de dizer sempre Present (0.49). GRU e LSTM chegam a 0.77–0.78: cerca de +{gain:.2f}, muito acima da variação entre seeds.
-Diagnóstico: a loss de treino da RNN simples fica em 1.04, perto de ln 3 = 1.10, que é a loss de adivinhar ao acaso. Mas ela consegue decorar 200 janelas (loss 0.0007), por isso o código está certo; o problema é de otimização: o gradiente atravessa a mesma camada centenas de vezes e desaparece (vanishing gradient). As portas da GRU e da LSTM guardam informação e gradiente ao longo da sequência.
-GRU contra LSTM, 400 contra 200 passos: diferenças dentro de um desvio padrão.""",
-"Source: results/rnn/experiments.csv (notebook §2.2 retrained, 3 seeds); diagnosis: notebook §2.2.1")))
-
-# 10 — RNN tuning --------------------------------------------------------------------------------------------
+# 8 — RNN experiments --------------------------------------------------------------------------------------
 crnn_cnn = exp_stats("crnn_specaug")
-tune = [("gru_400", "GRU, 400 steps (phase-1 best)", False), ("gru_400_bi", "+ bidirectional", False),
-        ("gru_400_2layers", "+ 2 layers, dropout 0.3", False), ("gru_400_mean", "mean of hidden states", False),
-        ("crnn_lstm_specaug", "Conv1d + bi-LSTM", True)]
+spec = [("rnn_400", "Simple RNN", GREY, False), ("gru_400", "GRU", RNN, True), ("lstm_400", "LSTM", RNN, True),
+        ("gru_400_bi", "GRU, bidirectional", RNN, True), ("gru_400_2layers", "GRU, 2 layers", RNN, True),
+        ("gru_400_mean", "GRU, mean of states", RNN, True), ("crnn_lstm_specaug", "Conv1d + bi-LSTM", CNN, True)]
 rows = []
-for name, lab, conv in tune:
+for name, lab, col, filled in spec:
     st = rnn_stats(name)
-    rows.append(dict(label=lab, seeds=st["seeds"], mean=st["mean"], std=st["std"], color=CNN if conv else RNN,
-                     filled=True, val=f'{f3(st["mean"])} ± {st["std"]:.3f}'))
-rows.append(dict(label="Conv1d + bi-GRU (the CNN)", seeds=crnn_cnn["seeds"], mean=crnn_cnn["mean"], std=crnn_cnn["std"],
+    rows.append(dict(label=lab, seeds=st["seeds"], mean=st["mean"], std=st["std"], color=col, filled=filled,
+                     val=f'{f3(st["mean"])} ± {st["std"]:.3f}'))
+rows.append(dict(label="Conv1d + bi-GRU (CNN)", seeds=crnn_cnn["seeds"], mean=crnn_cnn["mean"], std=crnn_cnn["std"],
                  color=CNN, filled=True, val=f'{f3(crnn_cnn["mean"])} ± {crnn_cnn["std"]:.3f}'))
-plot = dotplot(rows, 0.72, 0.86, 470, [0.72, 0.76, 0.80, 0.84], label_w=400, val_w=230, row_h=64)
+gain = mean([rnn_stats(n)["mean"] for n in ("gru_400", "gru_200", "lstm_400", "lstm_200")]) - mean([rnn_stats(n)["mean"] for n in ("rnn_400", "rnn_200")])
 cl = rnn_stats("crnn_lstm_specaug")
+plot = dotplot(rows, 0.45, 0.85, 560, [0.45, 0.55, 0.65, 0.75, 0.85], label_w=360, val_w=230, row_h=54, ref=rnn1["baseline_always_present_val"])
 body = f"""<div class="row gap48">
-<div class="col gap16" style="width:1160px">{plot}
-<p class="cap">Validation WA, 3 seeds each, first protocol (fixed hyperparameters). Purple: recurrent only; green: convolutions first.</p></div>
-<div class="col gap24 sidecard rise" style="--i:7;width:456px">
-<p class="kicker">Why the final RNN stays recurrent</p>
-<p class="sd">Conv1d blocks in front add about <b>+{cl["mean"] - rnn_stats("gru_400_bi")["mean"]:.2f}</b>, but then the model is a CRNN: {f3(cl["mean"])} with an LSTM, {f3(crnn_cnn["mean"])} with Telma’s GRU.</p>
-<p class="sd">To compare two families, the final RNN reads the log-mel frames directly.</p>
+<div class="col gap16" style="width:1230px">{plot}
+<p class="cap">Validation WA, 400 steps, 3 seeds (dots) · bar = mean · line = ± 1 std · dashed: always Present. Green: convolutions first.</p></div>
+<div class="col gap24 sidecard rise" style="--i:9;width:386px">
+<p class="kicker">Simple RNN</p>
+<p class="sd">Loss stuck at <b>{rnn1["train_loss_plateau"]:.2f}</b> ≈ ln 3: guessing. It memorises 200 windows, so the code works: the gradient fades over 400 steps. Gates: <b>+{gain:.2f}</b>.</p>
+<p class="kicker">Final RNN</p>
+<p class="sd">Conv1d in front helps (+{cl["mean"] - rnn_stats("gru_400_bi")["mean"]:.2f}) but makes it a CRNN. To compare two families, it stays recurrent.</p>
 </div></div>"""
-S.append(("rnn-tuning", slide("rnn-tuning", 10, CH["remember"], "Tuning the GRU moved little; convolutions in front helped more, but that is a CRNN", body,
-f"""YUNNIE (50 s). Partimos da melhor da fase 1 (GRU, 400 passos, {f3(rnn_stats('gru_400')['mean'])}) e mudámos uma coisa de cada vez.
-Bidirecional e duas camadas: os dois {f3(rnn_stats('gru_400_bi')['mean'])}, ganho pequeno, dentro de um desvio padrão. Média de todos os estados escondidos em vez do último: pior ({f3(rnn_stats('gru_400_mean')['mean'])}).
-O que ajudou mais foi pôr blocos convolucionais à frente: CRNN com LSTM {f3(cl['mean'])}, praticamente igual ao CRNN com GRU da Telma ({f3(crnn_cnn['mean'])}). Mas aí o modelo deixa de ser uma RNN pura: é a mesma família da CNN.
-Por isso, decisão do grupo: o modelo final da parte RNN é só recorrente, lê diretamente os frames log-mel. Assim comparamos duas famílias diferentes.""",
-"Source: results/rnn/experiments.csv, results/experiments.csv")))
+S.append(("rnn-experiments", slide("rnn-experiments", 8, CH["remember"], "<i>Gates</i> matter; the rest moved little", body,
+f"""YUNNIE (80 s). Na RNN, a mesma janela log-mel é lida como uma sequência: 400 passos de 10 ms, cada passo um vetor de 64 bandas. Mudámos uma coisa de cada vez, com o mesmo protocolo da CNN (3 seeds, SpecAugment, gradient clipping).
+Primeiro a célula. A RNN simples fica em {f3(rnn_stats('rnn_400')['mean'])}, perto de dizer sempre Present (linha tracejada, 0.49). GRU e LSTM chegam a 0.78: cerca de +{gain:.2f}, muito acima da variação entre seeds. Com 200 passos (frames juntos 2 a 2) dá o mesmo.
+Diagnóstico: a loss de treino da RNN simples fica em 1.04, perto de ln 3 = 1.10, a loss de adivinhar. Mas ela decora 200 janelas, por isso o código está certo: o gradiente atravessa a mesma camada 400 vezes e desaparece (vanishing gradient). As portas da GRU e da LSTM guardam informação e gradiente.
+Depois afinámos a GRU: bidirecional e duas camadas {f3(rnn_stats('gru_400_bi')['mean'])}, dentro de um desvio padrão; média dos estados pior ({f3(rnn_stats('gru_400_mean')['mean'])}).
+O que mais ajudou foi pôr convoluções à frente ({f3(cl['mean'])}), igual ao CRNN da Telma ({f3(crnn_cnn['mean'])}). Mas aí é a mesma família da CNN, por isso o modelo final da parte RNN é só recorrente.""",
+"Source: results/rnn/experiments.csv (notebook retrained, 3 seeds), results/experiments.csv")))
 
 # 11 — RNN final ------------------------------------------------------------------------------------------------
 if fin.get("confusion_matrix"):
@@ -522,14 +480,14 @@ facts = [
 fl = "".join(f'<div class="fact rise" style="--i:{i}"><p class="fk">{a}</p><p class="fv">{b}</p></div>' for i, (a, b) in enumerate(facts))
 body = f"""<div class="row gap64"><div class="col gap16 compact" style="width:900px">{fl}<p class="cap">{PROV}</p></div>
 <div class="col gap24" style="width:700px">{right}</div></div>"""
-S.append(("rnn-result", slide("rnn-result", 11, CH["remember"], "The final RNN: searched, pre-trained, tested once", body,
+S.append(("rnn-result", slide("rnn-result", 9, CH["remember"], "The final RNN: searched, pre-trained, tested once", body,
 """YUNNIE (40 s). Para o modelo final não ficámos com hiperparâmetros fixos. Fizemos uma busca aleatória na validação: tipo de célula, tamanho, número de camadas, uni ou bidirecional, pooling e número de passos; 16 configurações mais a antiga, uma seed cada; as 4 melhores repetidas com 3 seeds.
 Transfer learning: pré-treinámos a configuração escolhida na base PhysioNet/CinC 2016 (3240 gravações, normal/anormal, outra base) e afinámos no CirCor. Só fica se ganhar ao treino do zero na validação.
 O final é um ensemble de 3 seeds, limiares na validação, estimativa honesta por validação cruzada, e o teste lido uma vez: [ler WA, IC e a matriz quando os números finais chegarem].
 NOTA: números finais ainda em produção.""",
 "Source: branch experiments/final-cleanup (in progress)")))
 
-# 12 — honest -------------------------------------------------------------------------------------------------
+# 10 — conclusions -------------------------------------------------------------------------------------------------
 cnn_cv = float(cv["crnn"]["ens_wa_cv"])
 rnn_cv_row = cv.get("rnn_lstm_bi2_100_mean_3seeds")
 rows = [
@@ -566,109 +524,24 @@ for k, ptxt in enumerate(parts[1:]):
     if rows[k]["label"].startswith("RNN · test") and fin.get("ci95"):
         inj += with_ci("", *fin["ci95"])
     fp += '<div class="dp-plot" style="width:760px;height:50px">' + inj + ptxt
-pres_pts = 5 / sum(W[c] * t_cls[c] for c in CLASSES)
+rnn_cv_s = f3(float(rnn_cv_row["ens_wa_cv"])) if rnn_cv_row else "…"
 facts = [
-    ("Validation is optimistic", "thresholds and epochs chosen on it: ≈ 5 points of selection bias"),
-    ("The test set is noisy", f"one Present child moves WA by {pres_pts:.3f}; CI ± 0.07"),
-    ("Test > validation: class mix", f"{t_cls['Unknown']} Unknown in test vs {counts['val']['Unknown']} in validation"),
+    ("Comparison", f"CNN {f3(cnn_cv)} vs RNN {rnn_cv_s} in 5-fold CV: a tie. Validation flatters by ≈ 5 points; the 142-child test moves ± 0.07."),
+    ("Limitations", f"Unknown is a recording-quality label: the CNN finds {cm_cnn[1][1]} of {t_cls['Unknown']}. Fewer valves, lower score: 0.76 vs 0.90 with all 4."),
+    ("Future work", "A signal-quality check that asks for a new recording; weigh valves by quality; use the S1/S2 segmentation."),
 ]
 fx = "".join(f'<div class="fact rise" style="--i:{i + 7}"><p class="fk">{a}</p><p class="fv">{b}</p></div>' for i, (a, b) in enumerate(facts))
-body = f'''<div class="row gap48"><div class="col gap8" style="width:1440px">{fp}
-<p class="cap">Band: top PhysioNet 2022 teams, CV on public data (0.79–0.83) · line: 95% CI · *bi-LSTM · first protocol {PROV}</p></div></div>
-<div class="row gap24 facts3">{fx}</div>'''
-S.append(("honest", slide("honest", 12, CH["judge"], "Validation flatters, the test is noisy: CV is the honest number", body,
-"""NOA (60 s). Como ler estes números; é a parte onde mostramos que percebemos os resultados.
-A validação (círculos vazios) tem viés otimista ou de seleção: os limiares e a época foram escolhidos nesses 146 pacientes. É como fazer o mesmo simulado muitas vezes e reportar a melhor nota.
-Para medir esse viés usámos validação cruzada de 5 folds por criança: limiares escolhidos em 4 folds e aplicados ao 5.º, que nunca escolheu nada. Dá ~0.77–0.78: o viés vale cerca de 5 pontos. Este é o nosso número principal.
-O teste deu mais alto (0.86) mas tem alta variância amostral: 142 crianças, um Present vale quase 2 pontos, e o intervalo de confiança é ±0.07. E calhou ter menos Unknown (9 contra 13), a classe mais difícil: aplicando os recalls da validação à composição do teste dá 0.855. Ou seja, não é um modelo melhor, é uma amostra mais fácil.
-A faixa cinzenta: as melhores equipas da PhysioNet 2022 em validação cruzada nos mesmos dados públicos ficaram entre 0.79 e 0.83. Estamos perto. O 0.78 do teste escondido da competição não é comparável.
-Conclusão: CNN e RNN empatam dentro do ruído.""",
-"Source: results/test_metrics.json, results/cv/summary.csv, README.md (Comparison with published results)")))
-
-# 13 — takeaways --------------------------------------------------------------------------------------------------
-tk = [
-    ("A tie, within noise", f"CNN {f3(cnn_cv)} vs RNN {f3(float(rnn_cv_row['ens_wa_cv'])) if rnn_cv_row else '…'} in cross-validation (first protocol); seeds alone move WA by ≈ 0.01. The data, not the architecture, sets the ceiling.",
-     "every variant we tried (MFCC, 6-s windows, LSTM vs GRU, pooling, patience) landed inside that band"),
-    ("Unknown is a recording-quality label, not a sound", f"CNN finds {cm_cnn[1][1]} of {t_cls['Unknown']}; the models split these children between Present and Absent.",
-     "next: a signal-quality detector that asks for a new recording instead of guessing"),
-    ("Fewer valves, lower score", "children with 1–3 recordings: test WA 0.76, against 0.90 with all 4 (CNN); infants 0.72.",
-     "next: weigh valves by quality; use the S1/S2 segmentation; top-2 aggregation (+0.01 in CV)"),
-]
-tkh = "".join(f'<div class="tk rise" style="--i:{i}"><p class="tkn">{i + 1}</p><div class="col gap8"><p class="tkh">{a}</p><p class="tkd">{b}</p><p class="tkf">{c}</p></div></div>'
-              for i, (a, b, c) in enumerate(tk))
-S.append(("takeaways", slide("takeaways", 13, CH["judge"], "What we take away", f'<div class="col gap32">{tkh}</div>',
-"""TODOS (40 s, uma frase cada).
-TELMA: as duas famílias empatam; todas as variantes ficaram dentro da variação entre seeds. O limite são os dados.
-YUNNIE: o ponto fraco comum é o Unknown. Não é um som, é uma etiqueta de qualidade da gravação; trabalho futuro: um detetor de qualidade que pede nova gravação em vez de adivinhar.
-NOA: crianças com menos gravações têm nota mais baixa (0.76 contra 0.90). Num conjunto escondido com menos válvulas por criança esperamos uma nota mais baixa.
-FECHO (Noa): “Obrigada, ficamos para perguntas.” O slide fica neste resumo durante as perguntas.""",
-"Source: results/cv/summary.csv, results/test_metrics.json, README.md (Limitations)")))
-
-# ---------------------------------------------------------------- appendix
-leak = [
-    ("Same child in two subsets", "70 children with two IDs grouped (an older split had 76 IDs crossing)", "fixed"),
-    ("Duplicated audio across children", "none found", "ok"),
-    ("Normalisation statistics", "training children only", "ok"),
-    ("Metric implementation", "identical to the official PhysioNet 2022 code", "ok"),
-    ("Shortcuts in metadata", "age, sex, campaign, number/duration of recordings: WA 0.46–0.55", "ok"),
-    ("Test set used for a decision", "never: read once per final model", "ok"),
-    ("Reproducibility", "clean clone reproduces the CNN test WA exactly (probabilities within 3e-6)", "ok"),
-]
-trs = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in leak)
-S.append(("a-leakage", slide("a-leakage", 14, CH["app"], "Leakage and shortcut checks",
-f'<table class="tbl"><tr><th style="width:30%">Check</th><th style="width:58%">What we found</th><th style="width:12%">Status</th></tr>{trs}</table>',
-"Apêndice: verificações de vazamento de dados e atalhos.", "Source: README.md (Limitations), docs/falas_apresentacao.md")))
-
-cvlabels = {
-    "crnn_patience10": "CRNN, patience 10", "rnn_lstm_bi2_100_mean": "bi-LSTM, 2 layers", "crnn_mfcc": "CRNN, MFCC input",
-    "rnn_lstm_bi2_100_mean_3seeds": "bi-LSTM, 2 layers, 3 seeds", "rnn_lstm_bi_200_mean": "bi-LSTM, 200 steps",
-    "rnn_gru_bi2_100_mean": "bi-GRU, 2 layers", "crnn": "CRNN (final CNN)", "rnn_lstm_bi_100_mean_h128": "bi-LSTM, 128 units",
-    "rnn_lstm_bi_100_mean": "bi-LSTM", "rnn_gru_bi_50_mean": "bi-GRU, 50 steps", "rnn_gru_bi_100_mean": "bi-GRU",
-    "rnn_gru_100_last": "GRU, last state", "rnn_gru_bi_100_mean_h128": "bi-GRU, 128 units",
-    "rnn_gru_bi_100_mean_noaug": "bi-GRU, no SpecAugment", "crnn_win6": "CRNN, 6-s windows",
-    "rnn_gru_bi_200_mean": "bi-GRU, 200 steps", "rnn_vanilla_100_last": "simple RNN",
-}
-cvrows = []
-for k, r in sorted(cv.items(), key=lambda kv: -float(kv[1]["ens_wa_cv"])):
-    v = float(r["ens_wa_cv"])
-    is_cnn = k.startswith("crnn")
-    cvrows.append(dict(label=cvlabels.get(k, k), mean=v, point=True, color=CNN if is_cnn else RNN, filled=True, val=f3(v)))
-S.append(("a-cv", slide("a-cv", 15, CH["app"], "Every cross-validated variant, out-of-fold",
-dotplot(cvrows, 0.54, 0.80, 900, [0.55, 0.60, 0.65, 0.70, 0.75, 0.80], label_w=440, val_w=120, row_h=31, cls="tight"),
-"Apêndice: todas as variantes em validação cruzada (5 folds por criança, 1 seed salvo indicado). Diferenças de 0.01–0.015 estão dentro da variação entre seeds (0.010 na LSTM). Verde = família CNN, roxo = RNN. 100 passos = frames médios 4 a 4 (40 ms).",
-"Source: results/cv/summary.csv")))
-
-hp = [
-    ("Input", "log-mel 64 × 400 (4 s)", "same, 400 steps × 64"),
-    ("Architecture", "3 Conv1d + bi-GRU, 219,203 weights", f"bi-GRU 64 + 64, {rnn_stats('gru_400_bi')['params']:,} weights"),
-    ("Loss", "cross-entropy, inverse class-frequency weights", "same"),
-    ("Optimiser", "Adam, lr 0.001, weight decay 0.0001", "same"),
-    ("Batch / epochs", "64 / at most 30", "same"),
-    ("Regularisation", "SpecAugment, dropout 0.3, clipping 1", "SpecAugment, clipping 1"),
-    ("Early stopping", "patience 6 on patient-level validation WA", "same"),
-    ("Seeds / ensemble", "42, 1, 2 averaged", "42, 1, 2 averaged"),
-    ("Thresholds", f"t_P {tp:.2f}, t_U {tu:.2f}", "tuned on validation"),
-]
-trs = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in hp)
-S.append(("a-hparams", slide("a-hparams", 16, CH["app"], "Training settings of the first protocol",
-f'<table class="tbl"><tr><th style="width:22%">Setting</th><th style="width:39%">CNN (3 × CRNN)</th><th style="width:39%">RNN (bi-GRU)</th></tr>{trs}</table>',
-"Apêndice: hiperparâmetros do primeiro protocolo (fixos). Os modelos finais saem da busca de hiperparâmetros em curso. A RNN usa o mesmo ciclo de treino da CNN (src/train.py), para a comparação ser justa.",
-"Source: src/experiments.py, src/models.py, notebook §2.2")))
-
-lit = [
-    ("HearHeart (1st)", "5-fold CV / hidden test", "0.793 ± 0.03 / 0.780"),
-    ("CUED_Acoustics (2nd)", "5-fold CV / hidden test", "0.798 / 0.776"),
-    ("HearTech+ (2nd)", "5-fold CV / hidden test", "0.81 / 0.776"),
-    ("PathToMyHeart (4th)", "held-out split / hidden test", "0.780 / 0.771"),
-    ("Niizumi et al. 2024 (M2D)", "65/10/25 split, 15 runs", "0.832"),
-    ("This project", "5-fold CV / 142-child test", f"0.77–0.79 / {f3(test_metrics['weighted_accuracy'])}"),
-]
-trs = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in lit)
-S.append(("a-literature", slide("a-literature", 17, CH["app"], "Published results on the same task and metric",
-f'<table class="tbl"><tr><th style="width:36%">Work</th><th style="width:36%">Protocol</th><th style="width:28%">WA</th></tr>{trs}</table>'
-'<p class="cap">Our cross-validation numbers are the comparable ones; the Challenge hidden test is the non-public 40% of CirCor.</p>',
-"Apêndice: comparação com a literatura. Os números comparáveis são os de validação cruzada nos dados públicos.",
-"Source: README.md (Comparison with published results) and the papers cited there")))
+body = f'''<div class="col gap8">{fp}
+<p class="cap">Band: top PhysioNet 2022 teams, CV on public data (0.79–0.83) · line: 95% CI · *bi-LSTM, first protocol {PROV}</p></div>
+<div class="row gap48 facts3">{fx}</div>'''
+S.append(("conclusions", slide("conclusions", 10, CH["judge"], "CV is the honest number: a tie within noise", body,
+"""NOA (40 s). Como ler os números. A validação (círculos vazios) é otimista: os limiares e a época foram escolhidos nesses 146 pacientes. Para medir esse viés usámos validação cruzada de 5 folds por criança: limiares escolhidos em 4 folds, aplicados ao 5.º. Dá ~0.77–0.78, cerca de 5 pontos abaixo. É o nosso número principal.
+O teste deu mais (0.86), mas são 142 crianças: um Present vale quase 2 pontos e o intervalo é ±0.07. E calhou ter menos Unknown (9 contra 13), a classe mais difícil. Não é um modelo melhor, é uma amostra mais fácil. A faixa cinzenta são as melhores equipas da PhysioNet 2022 nos mesmos dados públicos: estamos perto.
+Comparação: CNN e RNN empatam dentro do ruído. O limite são os dados, não a arquitetura.
+TELMA (10 s): limitação comum, o Unknown: não é um som, é uma etiqueta de qualidade da gravação. E crianças com menos válvulas têm nota mais baixa.
+YUNNIE (10 s): trabalho futuro: um detetor de qualidade que pede nova gravação em vez de adivinhar, e usar a segmentação S1/S2.
+NOA: "Obrigada, ficamos para perguntas." O slide fica aqui durante as perguntas.""",
+"Source: results/test_metrics.json, results/cv/summary.csv, README.md (Limitations, published results)")))
 
 # ---------------------------------------------------------------- CSS
 CSS = f"""
@@ -836,15 +709,19 @@ b {{ font-weight: 600; }}
 .compact .fv {{ font-size: 24px; }}
 .facts3 .fv {{ font-size: 24px; }}
 
-/* takeaways */
-.tk {{ display: flex; gap: 36px; align-items: flex-start; border-top: 2px solid var(--rule); padding-top: 24px; }}
-.tkn {{ font-family: var(--serif); font-size: 112px; line-height: 0.8; color: var(--red); width: 70px; }}
-.tkh {{ font-family: var(--serif); font-size: 52px; line-height: 1.05; color: var(--ink); }}
-.tkd {{ font-size: 28px; color: var(--body); line-height: 1.3; max-width: 1450px; }}
-.tkf {{ font-family: var(--mono); font-size: 24px; color: var(--muted); }}
-
-/* tables */
-.tbl {{ font-size: 26px; color: var(--ink); }}
+/* window -> child + protocol (compact) */
+.vrow.sm {{ padding: 4px 16px; }}
+.vrow.sm .vl {{ width: 190px; font-size: 28px; }}
+.vrow.sm .vp {{ width: 230px; }}
+.rulebox.sm {{ padding: 24px 32px; }}
+.rule.sm .rn {{ font-size: 40px; }}
+.blk.sm {{ padding: 10px 22px; gap: 0; }}
+.blk.sm .bv {{ font-size: 56px; }}
+.brace.sm {{ padding-top: 8px; }}
+.brace.sm p {{ font-size: 24px; }}
+.checks {{ gap: 40px; margin-top: 8px; }}
+.ck {{ font-size: 24px; color: var(--body); }}
+.ck span {{ font-weight: 700; }}
 """
 
 # ---------------------------------------------------------------- write
@@ -863,9 +740,8 @@ index = {
     "sections": {
         "listen": {"description": "Listen: the task, the metric, the signal and the protocol (Noa).", "start": "cover"},
         "see": {"description": "See: the CNN, from a 2D baseline to the CRNN ensemble (Telma).", "start": "cnn-journey"},
-        "remember": {"description": "Remember: the RNN, from a simple RNN to a bidirectional GRU (Yunnie).", "start": "rnn-gates"},
-        "judge": {"description": "Judge: how to read the numbers, comparison and conclusions.", "start": "honest"},
-        "appendix": {"description": "Appendix: checks, all CV variants, settings, literature.", "start": "a-leakage"},
+        "remember": {"description": "Remember: the RNN, from a simple RNN to the final recurrent model (Yunnie).", "start": "rnn-experiments"},
+        "judge": {"description": "Judge: how to read the numbers, comparison, limitations and future work.", "start": "conclusions"},
     },
     "faces": {
         "instrument-serif": {"family": "Instrument Serif", "href": "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap"},

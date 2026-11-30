@@ -17,20 +17,13 @@
   "cover",
   "metric",
   "signal",
-  "aggregate",
-  "protocol",
+  "patient",
   "cnn-journey",
   "cnn-crnn",
   "cnn-result",
-  "rnn-gates",
-  "rnn-tuning",
+  "rnn-experiments",
   "rnn-result",
-  "honest",
-  "takeaways",
-  "a-leakage",
-  "a-cv",
-  "a-hparams",
-  "a-literature"
+  "conclusions"
  ],
  "sections": {
   "listen": {
@@ -42,16 +35,12 @@
    "start": "cnn-journey"
   },
   "remember": {
-   "description": "Remember: the RNN, from a simple RNN to a bidirectional GRU (Yunnie).",
-   "start": "rnn-gates"
+   "description": "Remember: the RNN, from a simple RNN to the final recurrent model (Yunnie).",
+   "start": "rnn-experiments"
   },
   "judge": {
-   "description": "Judge: how to read the numbers, comparison and conclusions.",
-   "start": "honest"
-  },
-  "appendix": {
-   "description": "Appendix: checks, all CV variants, settings, literature.",
-   "start": "a-leakage"
+   "description": "Judge: how to read the numbers, comparison, limitations and future work.",
+   "start": "conclusions"
   }
  },
  "faces": {

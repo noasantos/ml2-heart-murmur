@@ -1,0 +1,31 @@
+<section id="patient" class="s light" data-transition="fade">
+<p class="eyebrow">01 · Listen — Noa dos Santos</p>
+<h2 class="title"><i>Any</i> valve can flag the child; the test decided nothing</h2>
+<div class="col gap24">
+<div class="row gap64">
+<div class="col gap8" style="width:900px">
+<p class="cap">Child 33151, Present (murmur at MV, TV), out-of-fold</p>
+<div class="vrow sm rise" style="--i:0"><p class="vl">AV <span class="dim">aortic</span></p><div class="stack"><div class="seg" style="width:43px;height:36px;background:#D23F2A"></div><div class="seg" style="width:15px;height:36px;background:#D0900F"></div><div class="seg" style="width:342px;height:36px;background:#3466A8"></div></div><p class="vp">P(Present) 0.11</p></div><div class="vrow sm rise" style="--i:1"><p class="vl">PV <span class="dim">pulmonary</span></p><div class="stack"><div class="seg" style="width:17px;height:36px;background:#D23F2A"></div><div class="seg" style="width:31px;height:36px;background:#D0900F"></div><div class="seg" style="width:352px;height:36px;background:#3466A8"></div></div><p class="vp">P(Present) 0.04</p></div><div class="vrow sm rise hit" style="--i:2"><p class="vl">TV <span class="dim">tricuspid</span></p><div class="stack"><div class="seg" style="width:317px;height:36px;background:#D23F2A"></div><div class="seg" style="width:2px;height:36px;background:#D0900F"></div><div class="seg" style="width:81px;height:36px;background:#3466A8"></div></div><p class="vp strong">P(Present) 0.79</p></div><div class="vrow sm rise" style="--i:3"><p class="vl">MV <span class="dim">mitral</span></p><div class="stack"><div class="seg" style="width:16px;height:36px;background:#D23F2A"></div><div class="seg" style="width:17px;height:36px;background:#D0900F"></div><div class="seg" style="width:367px;height:36px;background:#3466A8"></div></div><p class="vp">P(Present) 0.04</p></div>
+</div>
+<div class="col gap8 rulebox sm" style="width:700px"><p class="kicker">Decision rule · tuned on validation</p><div class="rule sm rise" style="--i:4"><p class="rn">1</p><p class="rt">recording = <b>mean of its windows</b></p></div><div class="rule sm rise" style="--i:5"><p class="rn">2</p><p class="rt">any valve P(Present) ≥ 0.40 <b>→ Present</b></p></div><div class="rule sm rise" style="--i:6"><p class="rn">3</p><p class="rt">else any P(Unknown) ≥ 0.65 <b>→ Unknown</b></p></div><div class="rule sm rise" style="--i:7"><p class="rn">4</p><p class="rt">else <b>→ Absent</b></p></div></div>
+</div>
+<div class="col gap8">
+<div class="row gap16">
+<div class="blk sm rise" style="--i:8;width:1133px;background:#17151C"><p class="bn">Train</p><p class="bv">654</p></div>
+<div class="blk sm rise" style="--i:9;width:253px;background:#3A3540"><p class="bn">Validation</p><p class="bv">146</p></div>
+<div class="blk sm rise" style="--i:10;width:246px;background:#D23F2A"><p class="bn">Test</p><p class="bv">142</p></div>
+</div>
+<div class="row gap16">
+<div class="brace sm rise" style="--i:11;width:1402px"><p><b>5-fold CV by child</b> on these 800: every choice made here</p></div>
+<div class="brace sm red rise" style="--i:12;width:246px"><p><b>Read once</b></p></div>
+</div>
+<div class="row checks rise" style="--i:13"><p class="ck"><span style="color:#008F82">✓</span> 70 children with two IDs grouped</p><p class="ck"><span style="color:#008F82">✓</span> train-only normalisation</p><p class="ck"><span style="color:#008F82">✓</span> official metric code</p><p class="ck"><span style="color:#008F82">✓</span> no metadata shortcut</p></div>
+</div></div>
+<div class="foot"><p class="src">Source: results/cv/crnn/oof_ensemble.csv, results/test_metrics.json, splits/patient_split.csv</p><p class="pg">4</p></div>
+<aside>NOA (60 s). Como passamos de janelas para uma previsão por criança, e como medimos.
+Primeiro, a probabilidade de uma gravação é a média das suas janelas de 4 s. Depois, uma regra hierárquica sobre as válvulas: se alguma tem P(Present) acima de 0.40, a criança é Present; senão, se alguma tem P(Unknown) acima de 0.65, é Unknown; senão é Absent.
+Porquê o máximo e não a média: o sopro pode ouvir-se só numa válvula. Este exemplo é real (previsões fora do fold): três válvulas parecem normais, só a tricúspide dispara com 0.79, e a regra apanha o sopro. Com a média, perdíamos esta criança. Testámos média e top-2 em validação cruzada: top-2 deu +0.01, dentro do ruído.
+Em baixo, o protocolo. Dividimos por criança, estratificado pela etiqueta: 654 treino, 146 validação, 142 teste. Na auditoria encontrámos 70 crianças com dois IDs (foram a duas campanhas); agrupámo-las para nunca estarem em treino e teste.
+Todas as escolhas (arquitetura, época, limiares, ensemble) foram feitas em validação ou em validação cruzada de 5 folds nos 800. O teste foi lido uma vez por modelo final. Normalização só com o treino, métrica igual ao código oficial, e modelos só com metadados não passam do trivial.
+Agora a Telma apresenta a CNN.</aside>
+</section>
