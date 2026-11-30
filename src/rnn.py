@@ -382,14 +382,20 @@ def load_runs(path=EXPERIMENTS_CSV) -> pd.DataFrame:
 
 
 def summary(runs: pd.DataFrame | None = None) -> pd.DataFrame:
-    """One row per experiment: mean and std of the best validation WA over the seeds."""
+    """One row per experiment: mean and std of the best validation WA over the seeds.
+
+    Sorted by mean (best first); equal means (the WA takes few distinct values,
+    so ties happen) are broken by the smaller std over seeds.
+    """
     runs = load_runs() if runs is None else runs
-    return (runs.groupby("experiment", sort=False)
-            .agg(group=("group", "first"), description=("description", "first"),
-                 parameters=("parameters", "first"), seeds=("seed", "count"),
-                 val_wa_mean=("best_val_wa", "mean"), val_wa_std=("best_val_wa", "std"),
-                 best_epochs=("best_epoch", list), seconds_per_epoch=("seconds_per_epoch", "mean"))
-            .sort_values("val_wa_mean", ascending=False))
+    table = (runs.groupby("experiment", sort=False)
+             .agg(group=("group", "first"), description=("description", "first"),
+                  parameters=("parameters", "first"), seeds=("seed", "count"),
+                  val_wa_mean=("best_val_wa", "mean"), val_wa_std=("best_val_wa", "std"),
+                  best_epochs=("best_epoch", list), seconds_per_epoch=("seconds_per_epoch", "mean")))
+    order = (table.assign(_mean=table["val_wa_mean"].round(10))
+             .sort_values(["_mean", "val_wa_std"], ascending=[False, True], kind="stable").index)
+    return table.loc[order]
 
 
 def best_experiment(groups=("phase1",), runs: pd.DataFrame | None = None) -> str:
