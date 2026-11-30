@@ -78,9 +78,9 @@ python -m venv .venv
 source .venv/bin/activate              # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-# 2. download the CirCor data (not included in the repository; about 1 GB)
-aws s3 sync --no-sign-request s3://physionet-open/circor-heart-sound/1.0.3/ data/circor
-#    without awscli: wget -r -N -c -np -nH --cut-dirs=3 -P data/circor https://physionet.org/files/circor-heart-sound/1.0.3/
+# 2. download the CirCor data into data/circor/ (not included; see "Downloading the data" below for other ways)
+curl -L -o circor.zip https://physionet.org/content/circor-heart-sound/get-zip/1.0.3/     # 470 MB
+unzip -q circor.zip -d data && mv data/the-circor-digiscope-phonocardiogram-dataset-1.0.3 data/circor
 
 # 3. pre-process: log-mel spectrograms and training statistics in data/cache/ (a few minutes)
 python -m src.preprocess
@@ -98,9 +98,23 @@ model   config    val_wa_ensemble  test_wa  ci95_low  ci95_high  macro_f1  recal
   rnn   c09                 0.820    0.844     0.769      0.907     0.662           0.966           0.333          0.808
 ```
 
-The patient split (`splits/patient_split.csv`) is included, so step 3 gives the same subsets. After step 2,
-the patient table must be at `data/circor/training_data.csv` and the recordings in
-`data/circor/training_data/`.
+The patient split (`splits/patient_split.csv`) is included, so step 3 gives the same subsets.
+
+### Downloading the data
+
+After any of these, `data/circor/training_data.csv` (patient table) and `data/circor/training_data/`
+(`.wav`, `.hea`, `.tsv`, `.txt` files) must exist.
+
+| Option | Commands |
+|---|---|
+| **Browser** (any system) | On the [dataset page](https://physionet.org/content/circor-heart-sound/1.0.3/) click "Download the ZIP file" (470 MB), unzip it inside `data/` and rename the folder `the-circor-digiscope-phonocardiogram-dataset-1.0.3` to `circor` |
+| **macOS / Linux** (curl) | `curl -L -o circor.zip https://physionet.org/content/circor-heart-sound/get-zip/1.0.3/` then `unzip -q circor.zip -d data && mv data/the-circor-digiscope-phonocardiogram-dataset-1.0.3 data/circor` |
+| **Windows** (PowerShell) | `Invoke-WebRequest https://physionet.org/content/circor-heart-sound/get-zip/1.0.3/ -OutFile circor.zip` then `Expand-Archive circor.zip -DestinationPath data` and `Rename-Item data\the-circor-digiscope-phonocardiogram-dataset-1.0.3 circor` |
+| **AWS CLI** (fastest) | `pip install awscli` then `aws s3 sync --no-sign-request s3://physionet-open/circor-heart-sound/1.0.3/ data/circor` |
+| **wget** | `wget -r -N -c -np -nH --cut-dirs=3 -P data/circor https://physionet.org/files/circor-heart-sound/1.0.3/` |
+
+On Windows, create the environment with `py -m venv .venv` if `python` is not found, and activate it with
+`.venv\Scripts\activate`.
 
 ### Predictions on the hidden data (bonus)
 
