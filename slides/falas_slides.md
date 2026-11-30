@@ -51,7 +51,7 @@ O que não ajudou: learning rate mais baixo e congelar camadas. Congelar 2 grupo
 A seguir mudámos a ideia: o som é uma sequência, não uma foto. Uma CNN 1D com filtros só ao longo do tempo, vendo todas as bandas de uma vez: 0.782, com variação mínima e 6 vezes mais rápida do que a ResNet18.
 Juntando uma GRU bidirecional por cima, o CRNN: 0.808, a melhor média.
 
-## 7. Sound is a sequence, not a photo: the CRNN beats the pretrained ResNet with 51× fewer weights
+## 7. Sound is a sequence: the CRNN wins with 51× fewer weights
 
 TELMA (50 s). O modelo final da CNN, o CRNN.
 A entrada é a janela log-mel, 64 bandas por 400 frames. Três blocos Conv1d: o filtro tem 5 frames (50 ms) e cobre todas as bandas; cada bloco tem BatchNorm, ReLU e max-pooling que divide o tempo por 2. No fim temos 50 passos de 80 ms com 128 features.
@@ -59,7 +59,7 @@ A CNN encontra padrões curtos; a GRU bidirecional lê esses padrões por ordem,
 Comparação em baixo: o CRNN tem 219 mil parâmetros, 51 vezes menos do que a ResNet18 (11.2 milhões), não precisa de pré-treino, treina em 9 s por época contra 53 s, e tem a melhor média de validação.
 Treino: cross-entropy com pesos inversos à frequência das classes, Adam lr 1e-3, weight decay 1e-4, batch 64, gradient clipping 1, early stopping com paciência 6 no WA de validação por paciente.
 
-## 8. Three CRNNs averaged: errors lean towards Present, on purpose
+## 8. Three CRNNs averaged: errors lean to Present, on purpose
 
 TELMA (50 s). Comparámos 5 ensembles na validação, definidos antes de ver os resultados. Cada seed erra de forma diferente, por isso a média das 3 CRNN é melhor do que qualquer uma sozinha: 0.824. Misturar arquiteturas (CRNN + ResNet18 + 1D CNN) não ajudou.
 No teste, lido uma vez: WA 0.859, intervalo de confiança 95% por bootstrap de crianças 0.78–0.92.

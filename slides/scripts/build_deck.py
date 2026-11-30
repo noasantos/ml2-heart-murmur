@@ -207,7 +207,7 @@ CH = {
 PROV = '<span class="prov">provisional</span>' if rnn_prov else ""
 
 # 1 — cover ------------------------------------------------------------------------------------
-cover_wave = waveform_svg(signal["present"]["filtered"], 1920, 300, RED, opacity=0.95,
+cover_wave = waveform_svg(signal["present"]["filtered"], 1920, 260, RED, opacity=0.95,
                           label="Four seconds of a real heart recording with a murmur (child 49574)")
 S.append(("cover", f'''<section id="cover" class="s dark cover" data-transition="fade">
 <div class="cover-wave rise" style="--i:2">{cover_wave}</div>
@@ -251,7 +251,7 @@ Por isso a accuracy engana: dizer sempre Absent dá 73% de accuracy mas WA 0.38.
 pres, absn = signal["present"], signal["absent"]
 def sig_row(tag, color, d, img, i):
     return (f'<div class="sigrow rise" style="--i:{i}"><p class="pill" style="background:{color}">{tag}</p>'
-            f'<div class="wave">{waveform_svg(d["filtered"], 1000, 64, INK, shade=d["segments"], opacity=0.85, label=tag + " waveform after band-pass")}</div>'
+            f'<div class="wave">{waveform_svg(d["filtered"], 1000, 56, INK, shade=d["segments"], opacity=0.85, label=tag + " waveform after band-pass")}</div>'
             f'<img src="{img}" alt="Log-mel spectrogram, {esc(tag)}: 64 bands from 25 to 800 Hz over 4 s" class="mel"></div>')
 steps = [
     ("Band-pass 25–800 Hz", "heart sounds and murmurs live here; hum and hiss go"),
@@ -263,10 +263,10 @@ steps = [
 st_html = "".join(f'<div class="step rise" style="--i:{i + 2}"><p class="sn">{i + 1}</p><div><p class="sh">{a}</p><p class="sd">{b}</p></div></div>'
                   for i, (a, b) in enumerate(steps))
 body = f'''<div class="row gap64">
-<div class="col gap24" style="width:1000px">
+<div class="col gap16" style="width:1000px">
 {sig_row("Present · child 49574, tricuspid, grade III/VI", CLS["Present"], pres, assets["logmel_present"], 0)}
 {sig_row("Absent · child 2530, tricuspid", CLS["Absent"], absn, assets["logmel_absent"], 1)}
-<p class="cap">Shaded: systole, from the dataset’s S1/S2 segmentation. Same colour scale on both spectrograms.</p>
+<p class="cap">Shaded: systole (dataset segmentation) · same colour scale on both</p>
 </div>
 <div class="col gap16" style="width:600px">{st_html}</div>
 </div>'''
@@ -300,12 +300,12 @@ rules = [
 rl = "".join(f'<div class="rule rise" style="--i:{i + 4}"><p class="rn">{i + 1}</p><p class="rt">{a} <b>{b}</b></p></div>' for i, (a, b) in enumerate(rules))
 body = f'''<div class="row gap64">
 <div class="col gap16" style="width:1000px">
-<p class="cap">Child 33151 (Present; murmur noted at MV and TV). Out-of-fold CRNN probabilities per valve:</p>
+<p class="cap">Child 33151, Present (murmur noted at MV, TV): out-of-fold CRNN probabilities</p>
 {"".join(vrows)}
 <div class="legend small">{"".join(f'<p class="lg"><span style="color:{CLS[c]}">●</span> P({c})</p>' for c in CLASSES)}</div>
 </div>
 <div class="col gap16 rulebox" style="width:600px"><p class="kicker">Decision rule</p>{rl}
-<p class="cap">Thresholds tuned on validation: CNN t<sub>P</sub> = {tp:.2f}, t<sub>U</sub> = {tu:.2f}.</p></div>
+<p class="cap">Tuned on validation. CNN: t<sub>P</sub> {tp:.2f}, t<sub>U</sub> {tu:.2f}</p></div>
 </div>'''
 S.append(("aggregate", slide("aggregate", 4, CH["listen"], "A murmur may be audible at one valve only, so <i>any</i> valve can flag the child", body,
 f"""NOA (35 s). Como passamos de janelas para uma previsão por criança.
@@ -366,8 +366,8 @@ for name, lab, verdict, kept in journey:
     s = exp_stats(name)
     rows.append(dict(label=lab, seeds=s["seeds"], mean=s["mean"], std=s["std"], color=CNN if kept else GREY,
                      filled=kept, val=f'{f3(s["mean"])} ± {s["std"]:.3f}', note=verdict, strong=verdict == "final"))
-body = dotplot(rows, 0.72, 0.84, 760, [0.72, 0.76, 0.80, 0.84], label_w=430, val_w=250, note_w=160, row_h=68)
-body += f'<p class="cap">Validation WA of each seed (42, 1, 2) as dots, mean as a bar, ± 1 standard deviation as the line. Filled = kept.</p>'
+body = dotplot(rows, 0.72, 0.84, 760, [0.72, 0.76, 0.80, 0.84], label_w=430, val_w=250, note_w=160, row_h=52)
+body += f'<p class="cap">Dots: seeds 42, 1, 2 · bar: mean · line: ± 1 std · filled: kept</p>'
 S.append(("cnn-journey", slide("cnn-journey", 6, CH["see"], "Each idea was kept only if it beat the spread between seeds", body,
 """TELMA (60 s). Cada linha é uma experiência, cada ponto uma seed. Só mantivemos uma ideia se a melhoria fosse maior do que a variação entre seeds.
 Começámos com uma CNN 2D simples (4 blocos, 98 mil parâmetros): 0.749.
@@ -381,9 +381,9 @@ Juntando uma GRU bidirecional por cima, o CRNN: 0.808, a melhor média.""",
 # 7 — CRNN ------------------------------------------------------------------------------------------------
 arch = [
     ("Log-mel window", "64 bands × 400 frames"),
-    ("3 × Conv1d block", "kernel 5 (50 ms) over time · BatchNorm · ReLU · MaxPool /2 · 64→128→128 maps"),
-    ("Sequence", "50 steps of 80 ms × 128 features"),
-    ("Bidirectional GRU", "64 + 64 units, last state of each direction"),
+    ("3 × Conv1d block", "kernel 5 (50 ms), BatchNorm, ReLU, pool /2"),
+    ("Sequence", "50 steps × 128 features"),
+    ("Bi-GRU", "64 + 64 units, last states"),
     ("Dropout 0.3 · Linear", "→ P / U / A"),
 ]
 ab = "".join(f'<div class="ab rise" style="--i:{i}"><p class="abh">{a}</p><p class="abd">{b}</p></div>' +
@@ -400,7 +400,7 @@ for i, (n, lab) in enumerate(cmp):
               f'<p class="d">± {s["std"]:.3f} validation WA</p><p class="d">{kfmt(s["params"])} weights · {s["sec"]:.0f} s/epoch</p></div>')
 ratio = exp_stats("resnet18_specaug")["params"] / exp_stats("crnn_specaug")["params"]
 body = f'<div class="col gap48"><div class="arch">{ab}</div><div class="cards4">{cards}</div></div>'
-S.append(("cnn-crnn", slide("cnn-crnn", 7, CH["see"], f"Sound is a sequence, not a photo: the CRNN beats the pretrained ResNet with {ratio:.0f}× fewer weights", body,
+S.append(("cnn-crnn", slide("cnn-crnn", 7, CH["see"], f"Sound is a sequence: the CRNN wins with {ratio:.0f}× fewer weights", body,
 f"""TELMA (50 s). O modelo final da CNN, o CRNN.
 A entrada é a janela log-mel, 64 bandas por 400 frames. Três blocos Conv1d: o filtro tem 5 frames (50 ms) e cobre todas as bandas; cada bloco tem BatchNorm, ReLU e max-pooling que divide o tempo por 2. No fim temos 50 passos de 80 ms com 128 features.
 A CNN encontra padrões curtos; a GRU bidirecional lê esses padrões por ordem, nos dois sentidos, e por isso sabe onde está o som entre dois batimentos.
@@ -421,13 +421,13 @@ recl = "".join(f'<p class="chip"><span style="color:{CLS[c]}">●</span> {c} {a}
 body = f'''<div class="row gap64">
 <div class="col gap16" style="width:860px"><p class="kicker">Ensembles compared on validation</p>{ens_plot}
 <p class="cap">Recording probabilities averaged, thresholds re-tuned on validation. Mixing architectures did not help.</p></div>
-<div class="col gap24" style="width:740px">
+<div class="col gap16" style="width:740px">
 <div class="row gap32 al-end"><p class="hero" style="color:{CNN}">{f3(test_metrics["weighted_accuracy"])}</p>
 <p class="herod">test WA<br>95% CI {lo95:.2f}–{hi95:.2f} · n = {sum(t_cls.values())}</p></div>
 {confusion(cm_cnn, CNN)}
 <div class="row gap16">{recl}</div>
 </div></div>'''
-S.append(("cnn-result", slide("cnn-result", 8, CH["see"], "Three CRNNs averaged: errors lean towards Present, on purpose", body,
+S.append(("cnn-result", slide("cnn-result", 8, CH["see"], "Three CRNNs averaged: errors lean to Present, on purpose", body,
 f"""TELMA (50 s). Comparámos 5 ensembles na validação, definidos antes de ver os resultados. Cada seed erra de forma diferente, por isso a média das 3 CRNN é melhor do que qualquer uma sozinha: 0.824. Misturar arquiteturas (CRNN + ResNet18 + 1D CNN) não ajudou.
 No teste, lido uma vez: WA {f3(test_metrics['weighted_accuracy'])}, intervalo de confiança 95% por bootstrap de crianças 0.78–0.92.
 Leitura da matriz (linhas = previsão, colunas = verdade): encontramos 28 de 29 Present. Os erros vão para o lado do Present (7 Absent previstos como Present): é de propósito, porque a métrica pesa um sopro falhado 5 vezes mais. Os limiares escolhidos na validação trocam falsos alarmes por quase nenhum sopro perdido.
@@ -441,7 +441,7 @@ for r in rnn["phase1"]:
     gated = r["cell"] != "Simple RNN"
     rows.append(dict(label=f'{r["cell"]}, {r["steps"]} steps', mean=r["val_mean"], std=r["val_std"], point=True,
                      color=RNN if gated else GREY, filled=gated, val=f'{f3(r["val_mean"])} ± {r["val_std"]:.3f}'))
-plot = dotplot(rows, 0.45, 0.85, 640, [0.45, 0.55, 0.65, 0.75, 0.85], label_w=330, val_w=230, row_h=74, ref=rnn["baseline_always_present_val"])
+plot = dotplot(rows, 0.45, 0.85, 640, [0.45, 0.55, 0.65, 0.75, 0.85], label_w=330, val_w=230, row_h=64, ref=rnn["baseline_always_present_val"])
 dg = rnn["simple_rnn_diagnosis"]
 body = f'''<div class="row gap64">
 <div class="col gap16" style="width:1230px">{plot}
@@ -535,11 +535,11 @@ plot_w, lo_x, hi_x = 760, 0.70, 0.95
 def with_ci(plot_html, lo, hi):
     a, b = xpos(lo, lo_x, hi_x, plot_w), xpos(hi, lo_x, hi_x, plot_w)
     return f'<div class="ci" style="left:{a:.0f}px;width:{b - a:.0f}px"></div>'
-fp = dotplot(rows, lo_x, hi_x, plot_w, [0.70, 0.75, 0.80, 0.85, 0.90, 0.95], label_w=360, val_w=130, note_w=170, row_h=58)
+fp = dotplot(rows, lo_x, hi_x, plot_w, [0.70, 0.75, 0.80, 0.85, 0.90, 0.95], label_w=360, val_w=130, note_w=170, row_h=50)
 # literature band + CI: inject into rows (band in every row, CI in test rows)
 band_a, band_b = xpos(0.79, lo_x, hi_x, plot_w), xpos(0.83, lo_x, hi_x, plot_w)
 band = f'<div class="band" style="left:{band_a:.0f}px;width:{band_b - band_a:.0f}px"></div>'
-parts = fp.split('<div class="dp-plot" style="width:760px;height:58px">')
+parts = fp.split('<div class="dp-plot" style="width:760px;height:50px">')
 fp = parts[0]
 for k, ptxt in enumerate(parts[1:]):
     inj = band
@@ -547,16 +547,16 @@ for k, ptxt in enumerate(parts[1:]):
         inj += with_ci("", lo95, hi95)
     if rows[k]["label"].startswith("RNN · test") and fin.get("ci95"):
         inj += with_ci("", *fin["ci95"])
-    fp += '<div class="dp-plot" style="width:760px;height:58px">' + inj + ptxt
+    fp += '<div class="dp-plot" style="width:760px;height:50px">' + inj + ptxt
 pres_pts = 5 / sum(W[c] * t_cls[c] for c in CLASSES)
 facts = [
-    ("Validation is optimistic", "thresholds and early stopping were chosen on those 146 children (selection bias, ≈ 5 points)"),
-    ("The test set is noisy", f"142 children: one Present child moves WA by {pres_pts:.3f}; 95% CI ± 0.07"),
-    ("Test > validation is mostly mix", f"the test has {t_cls['Unknown']} Unknown children, validation {counts['val']['Unknown']}: the hardest class"),
+    ("Validation is optimistic", "thresholds and epochs chosen on it: ≈ 5 points of selection bias"),
+    ("The test set is noisy", f"one Present child moves WA by {pres_pts:.3f}; CI ± 0.07"),
+    ("Test > validation: class mix", f"{t_cls['Unknown']} Unknown in test vs {counts['val']['Unknown']} in validation"),
 ]
 fx = "".join(f'<div class="fact rise" style="--i:{i + 7}"><p class="fk">{a}</p><p class="fv">{b}</p></div>' for i, (a, b) in enumerate(facts))
-body = f'''<div class="row gap48"><div class="col gap16" style="width:1440px">{fp}
-<p class="cap">Shaded band: best PhysioNet 2022 teams, 5-fold CV on the public data (0.79–0.83). Line: 95% bootstrap CI. *RNN CV: bidirectional LSTM, the recurrent model run in CV. {PROV}</p></div></div>
+body = f'''<div class="row gap48"><div class="col gap8" style="width:1440px">{fp}
+<p class="cap">Band: top PhysioNet 2022 teams, CV on public data (0.79–0.83) · line: 95% CI · *bi-LSTM {PROV}</p></div></div>
 <div class="row gap24 facts3">{fx}</div>'''
 S.append(("honest", slide("honest", 12, CH["judge"], "Validation flatters, the test is noisy: CV is the honest number", body,
 """NOA (60 s). Como ler estes números; é a parte onde mostramos que percebemos os resultados.
@@ -630,7 +630,7 @@ for k, r in sorted(cv.items(), key=lambda kv: -float(kv[1]["ens_wa_cv"])):
     is_cnn = k.startswith("crnn")
     cvrows.append(dict(label=cvlabels.get(k, k), mean=v, point=True, color=CNN if is_cnn else RNN, filled=True, val=f3(v)))
 S.append(("a-cv", slide("a-cv", 16, CH["app"], "Every cross-validated variant, out-of-fold",
-dotplot(cvrows, 0.54, 0.80, 900, [0.55, 0.60, 0.65, 0.70, 0.75, 0.80], label_w=440, val_w=120, row_h=33, cls="tight"),
+dotplot(cvrows, 0.54, 0.80, 900, [0.55, 0.60, 0.65, 0.70, 0.75, 0.80], label_w=440, val_w=120, row_h=31, cls="tight"),
 "Apêndice: todas as variantes em validação cruzada (5 folds por criança, 1 seed salvo indicado). Diferenças de 0.01–0.015 estão dentro da variação entre seeds (0.010 na LSTM). Verde = família CNN, roxo = RNN. 100 passos = frames médios 4 a 4 (40 ms).",
 "Source: results/cv/summary.csv")))
 
@@ -673,8 +673,8 @@ pts = sorted(((float(r["val_wa"]), float(r["test_wa"]), r["experiment"], r["seed
 rows = [dict(label=f'{lab[e]} · seed {s}', seeds=[t], mean=v, point=False, color=CNN, filled=True,
              val=f"val {f3(v)} · test {f3(t)}") for v, t, e, s in pts]
 S.append(("a-testnoise", slide("a-testnoise", 19, CH["app"], "Single models on the test set do not follow validation",
-dotplot(rows, 0.74, 0.87, 820, [0.75, 0.78, 0.81, 0.84, 0.87], label_w=380, val_w=380, row_h=40, cls="tight") +
-'<p class="cap">Dot: test WA of each single CNN model (reference only, no decision); bar: its validation WA. Sorted by test WA.</p>',
+dotplot(rows, 0.74, 0.87, 820, [0.75, 0.78, 0.81, 0.84, 0.87], label_w=380, val_w=380, row_h=34, cls="tight") +
+'<p class="cap">Dot: test WA (reference only) · bar: validation WA · sorted by test</p>',
 "Apêndice: cada modelo individual no teste, só como referência. A ordem no teste não segue a da validação: com 142 crianças, o teste é uma medição ruidosa.",
 "Source: results/test_per_model.csv")))
 
@@ -716,12 +716,12 @@ b {{ font-weight: 600; }}
 
 /* cover */
 .cover {{ justify-content: flex-start; }}
-.cover-wave {{ position: absolute; left: 0; top: 600px; width: 1920px; height: 300px; }}
+.cover-wave {{ position: absolute; left: 0; top: 590px; width: 1920px; height: 260px; }}
 .cover-wave.low {{ top: 620px; height: 220px; }}
 .hero-title {{ font-family: var(--serif); font-weight: 400; font-size: 132px; line-height: 0.98; letter-spacing: -2px; color: var(--paper); max-width: 1500px; }}
 .hero-title i {{ color: #F08A78; }}
 .lede {{ font-size: 32px; color: #CFC6BA; margin-top: 28px; max-width: 1100px; line-height: 1.3; }}
-.names {{ position: absolute; left: 128px; top: 900px; width: 1664px; display: flex; gap: 64px; }}
+.names {{ position: absolute; left: 128px; top: 872px; width: 1664px; display: flex; gap: 64px; }}
 .name {{ display: flex; flex-direction: column; gap: 4px; }}
 .name.right {{ margin-left: auto; text-align: right; }}
 .nm {{ font-size: 28px; font-weight: 600; color: var(--paper); }}
@@ -747,32 +747,32 @@ b {{ font-weight: 600; }}
 .k {{ font-family: var(--mono); font-size: 24px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }}
 .v {{ font-family: var(--serif); font-size: 56px; line-height: 1.05; color: var(--ink); }}
 .d {{ font-size: 24px; color: var(--body); line-height: 1.3; }}
-.big {{ font-family: var(--serif); font-size: 96px; line-height: 1; color: var(--ink); }}
+.big {{ font-family: var(--serif); font-size: 80px; line-height: 1; color: var(--ink); }}
 .mcard.accent .big {{ color: #5FD4C6; }}
 
 /* signal */
 .sigrow {{ display: flex; flex-direction: column; gap: 6px; }}
 .pill {{ font-family: var(--mono); font-size: 24px; color: var(--paper); padding: 4px 14px; border-radius: 4px; align-self: flex-start; }}
-.wave {{ width: 1000px; height: 64px; }}
-.mel {{ width: 1000px; height: 150px; object-fit: cover; border-radius: 4px; }}
+.wave {{ width: 1000px; height: 56px; }}
+.mel {{ width: 1000px; height: 116px; object-fit: cover; border-radius: 4px; }}
 .step {{ display: flex; gap: 20px; align-items: flex-start; }}
 .sn {{ font-family: var(--serif); font-size: 56px; line-height: 0.9; color: var(--red); width: 44px; }}
-.sh {{ font-size: 30px; font-weight: 600; color: var(--ink); }}
+.sh {{ font-size: 28px; font-weight: 600; color: var(--ink); }}
 .sd {{ font-size: 24px; color: var(--body); line-height: 1.3; }}
 
 /* aggregate */
-.vrow {{ display: flex; align-items: center; gap: 24px; padding: 10px 16px; border-radius: 6px; }}
+.vrow {{ display: flex; align-items: center; gap: 24px; padding: 6px 16px; border-radius: 6px; }}
 .vrow.hit {{ background: #F6D5CD; }}
 .vl {{ width: 220px; font-size: 30px; font-weight: 600; }}
 .vl .dim {{ font-size: 24px; }}
 .vp {{ font-family: var(--mono); font-size: 24px; color: var(--body); width: 300px; white-space: nowrap; }}
 .vp.strong {{ color: var(--red); font-weight: 600; }}
-.rulebox {{ background: var(--ink); color: var(--paper); border-radius: 6px; padding: 36px 40px; }}
+.rulebox {{ background: var(--ink); color: var(--paper); border-radius: 6px; padding: 28px 36px; }}
 .rulebox .kicker {{ color: #9C948A; }}
 .rulebox .cap {{ color: #CFC6BA; }}
 .rule {{ display: flex; gap: 20px; align-items: baseline; }}
 .rn {{ font-family: var(--serif); font-size: 48px; color: #F08A78; width: 32px; }}
-.rt {{ font-size: 28px; color: var(--paper); line-height: 1.25; }}
+.rt {{ font-size: 26px; color: var(--paper); line-height: 1.25; }}
 
 /* protocol */
 .blk {{ border-radius: 6px; padding: 24px 28px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box; }}
@@ -802,8 +802,8 @@ b {{ font-weight: 600; }}
 .whisk {{ position: absolute; height: 4px; border-radius: 2px; }}
 .tick {{ position: absolute; width: 6px; height: 40px; border-radius: 2px; }}
 .ref {{ position: absolute; top: 0; width: 0; border-left: 3px dashed var(--muted); }}
-.band {{ position: absolute; top: 0; height: 58px; background: #DDD3C4; }}
-.ci {{ position: absolute; top: 27px; height: 4px; background: var(--ink); border-radius: 2px; }}
+.band {{ position: absolute; top: 0; height: 50px; background: #DDD3C4; }}
+.ci {{ position: absolute; top: 23px; height: 4px; background: var(--ink); border-radius: 2px; }}
 .axis-t {{ position: absolute; top: 6px; width: 100px; text-align: center; font-family: var(--mono); font-size: 24px; color: var(--muted); }}
 
 /* confusion */
@@ -812,16 +812,16 @@ b {{ font-weight: 600; }}
 .cm-corner {{ width: 190px; font-family: var(--mono); font-size: 24px; color: var(--muted); }}
 .cm-h {{ width: 170px; font-size: 26px; font-weight: 600; text-align: center; }}
 .cm-rl {{ width: 190px; font-size: 26px; font-weight: 600; }}
-.cm-c {{ width: 170px; height: 104px; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; }}
-.cm-n {{ font-family: var(--serif); font-size: 56px; line-height: 1; }}
+.cm-c {{ width: 170px; height: 86px; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; }}
+.cm-n {{ font-family: var(--serif); font-size: 48px; line-height: 1; }}
 .cm-f {{ font-family: var(--mono); font-size: 24px; }}
-.hero {{ font-family: var(--serif); font-size: 160px; line-height: 0.85; letter-spacing: -3px; }}
+.hero {{ font-family: var(--serif); font-size: 128px; line-height: 0.85; letter-spacing: -3px; }}
 .herod {{ font-family: var(--mono); font-size: 24px; color: var(--body); line-height: 1.35; padding-bottom: 12px; }}
 .chip {{ font-size: 24px; background: var(--paper2); padding: 6px 14px; border-radius: 4px; color: var(--ink); }}
 
 /* CRNN */
 .arch {{ display: flex; align-items: stretch; gap: 12px; }}
-.ab {{ background: var(--paper2); border-top: 6px solid var(--cnn); border-radius: 4px; padding: 20px 22px; width: 268px; min-height: 150px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; }}
+.ab {{ background: var(--paper2); border-top: 6px solid var(--cnn); border-radius: 4px; padding: 18px 22px; width: 268px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; }}
 .abh {{ font-size: 28px; font-weight: 600; color: var(--ink); }}
 .abd {{ font-size: 24px; color: var(--body); line-height: 1.25; }}
 .arw {{ width: 44px; height: 24px; align-self: center; }}
@@ -838,7 +838,7 @@ b {{ font-weight: 600; }}
 .fact {{ display: flex; flex-direction: column; gap: 6px; border-top: 3px solid var(--ink); padding-top: 14px; }}
 .fk {{ font-family: var(--mono); font-size: 24px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }}
 .fv {{ font-size: 28px; color: var(--ink); line-height: 1.3; }}
-.facts3 {{ margin-top: 28px; }}
+.facts3 {{ margin-top: 4px; }}
 .facts3 .fact {{ flex: 1; }}
 .facts3 .fv {{ font-size: 24px; }}
 

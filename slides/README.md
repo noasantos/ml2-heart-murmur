@@ -24,6 +24,7 @@ marked *provisional* until the RNN reproduction lands).
 .venv/bin/python slides/scripts/extract_signal.py   # real PCG excerpts -> slides/data/signal.json (needs data/circor)
 .venv/bin/python slides/scripts/render_images.py    # log-mel PNGs -> slides/assets/
 python3 slides/scripts/build_deck.py                # deck source -> slides/deck/project/, notes -> falas_slides.md
+python3 slides/scripts/render_pdf.py --check        # layout check: content must end above y 900 on every slide
 python3 slides/scripts/render_pdf.py                # PDF via headless Brave/Chrome
 ```
 

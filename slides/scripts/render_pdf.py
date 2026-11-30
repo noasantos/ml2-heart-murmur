@@ -7,6 +7,7 @@ fragment, and prints one 1920x1080 page per slide.
     python3 slides/scripts/render_pdf.py [--out slides/ml2_heart_murmur_slides.pdf]
 """
 import argparse
+import html
 import json
 import re
 import subprocess
@@ -44,9 +45,35 @@ x-icon[name=Check]::before { content: "✓"; font-size: 32px; font-weight: 700; 
 """
 
 
+MEASURE_JS = r"""
+document.fonts.ready.then(() => setTimeout(() => {
+  const res = {fonts: [...new Set([...document.fonts].filter(f => f.status === 'loaded').map(f => f.family))], slides: []};
+  for (const s of document.querySelectorAll('body > section')) {
+    const o = s.getBoundingClientRect(), foot = s.querySelector('.foot'), probs = [];
+    let bottom = 0;
+    const els = [...s.querySelectorAll('p,h1,h2,h3,img,svg,table,x-shape,div')].filter(e => !(foot && foot.contains(e)) && !e.closest('.cover-wave') && e !== foot);
+    for (const e of els) {
+      const r = e.getBoundingClientRect(); if (!r.height || !r.width) continue;
+      const b = r.bottom - o.top, x = r.right - o.left;
+      if (b > bottom) bottom = Math.round(b);
+      if (x > 1793) probs.push('past right edge: ' + (e.textContent || e.tagName).trim().slice(0, 40));
+    }
+    if (foot && bottom > 900) probs.push('content reaches y ' + bottom + ' (footer band starts at 920)');
+    if (!foot && bottom > 1000) probs.push('content reaches y ' + bottom);
+    for (const e of s.querySelectorAll('p,td,th')) {
+      if (e.scrollWidth > e.clientWidth + 2) probs.push('text wider than its box: ' + e.textContent.trim().slice(0, 40));
+    }
+    res.slides.push({id: s.id, bottom, problems: [...new Set(probs)]});
+  }
+  const pre = document.createElement('pre'); pre.id = 'measure'; pre.textContent = JSON.stringify(res); document.body.appendChild(pre);
+}, 500));
+"""
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "slides" / "ml2_heart_murmur_slides.pdf"))
+    ap.add_argument("--check", action="store_true", help="only measure layout (overflow past y 900, past x 1792, wide words)")
     args = ap.parse_args()
     idx = json.loads((DECK / "deck.json").read_text())
     assets = json.loads((ROOT / "slides" / "data" / "assets.json").read_text())
@@ -64,6 +91,18 @@ def main():
     html_path = BUILD / "preview.html"
     html_path.write_text(page)
     browser = next(b for b in BROWSERS if Path(b).exists())
+    if args.check:
+        mpath = BUILD / "measure.html"
+        mpath.write_text(page.replace("</body>", f"<script>{MEASURE_JS}</script></body>"))
+        dom = subprocess.run([browser, "--headless=new", "--disable-gpu", "--virtual-time-budget=15000",
+                              "--allow-file-access-from-files", "--dump-dom", mpath.as_uri()],
+                             check=True, capture_output=True, text=True).stdout
+        res = json.loads(html.unescape(re.search(r'<pre id="measure">(.*?)</pre>', dom, re.S).group(1)))
+        print("web fonts loaded:", res["fonts"])
+        bad = [r for r in res["slides"] if r["problems"]]
+        for r in res["slides"]:
+            print(f'  {r["id"]:14s} bottom {r["bottom"]:4d}  {"; ".join(r["problems"]) or "ok"}')
+        raise SystemExit(1 if bad else 0)
     subprocess.run([browser, "--headless=new", "--disable-gpu", "--no-pdf-header-footer", "--run-all-compositor-stages-before-draw",
                     "--virtual-time-budget=15000", "--allow-file-access-from-files", f"--print-to-pdf={args.out}", html_path.as_uri()],
                    check=True, capture_output=True)
