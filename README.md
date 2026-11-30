@@ -18,7 +18,7 @@ Professor: Francesco Renna
 
 ## Results
 
-Final models (`src/hparam.py`, section [Final models](#4-hyperparameter-search-and-final-models)). The
+Final models (`src/hparam.py`, section [Hyperparameter search](#4-hyperparameter-search-and-final-models)); to reproduce them, see [How to run](#how-to-run). The
 weighted accuracy (WA) is the metric of the PhysioNet Challenge 2022 (Present x5, Unknown x3, Absent x1),
 computed per patient.
 
@@ -65,116 +65,79 @@ How to read these numbers:
   Unknown patients (6.3%) than validation (8.9%), the class every model gets wrong most, which pushes the
   test WA up.
 
-## Reproduce the results
+## How to run
 
-All commands run from the repository root, in this order.
+Everything runs from the repository root, on a normal computer: **no GPU and no notebook needed**.
+The trained models are included, so the results are reproduced without training.
 
-### 1. Install (Python 3.10 or newer)
+### Quick start: reproduce the results (about 10 minutes plus the download)
 
 ```bash
+# 1. install (Python 3.10 or newer)
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
+source .venv/bin/activate              # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-```
 
-`requirements-lock.txt` lists the exact versions used for the results in `results/` (macOS, Apple M5,
-Python 3.14).
+# 2. download the CirCor data (not included in the repository; about 1 GB)
+aws s3 sync --no-sign-request s3://physionet-open/circor-heart-sound/1.0.3/ data/circor
+#    without awscli: wget -r -N -c -np -nH --cut-dirs=3 -P data/circor https://physionet.org/files/circor-heart-sound/1.0.3/
 
-### 2. Download the data (not included)
-
-```bash
-aws s3 sync --no-sign-request s3://physionet-open/circor-heart-sound/1.0.3/ data/circor   # needs awscli
-# or: wget -r -N -c -np -nH --cut-dirs=3 -P data/circor https://physionet.org/files/circor-heart-sound/1.0.3/
-```
-
-The patient table must end up at `data/circor/training_data.csv` and the recordings in
-`data/circor/training_data/`.
-
-### 3. Pre-process (a few minutes)
-
-```bash
+# 3. pre-process: log-mel spectrograms and training statistics in data/cache/ (a few minutes)
 python -m src.preprocess
-```
 
-One log-mel spectrogram per recording and the normalization statistics of the training split, in
-`data/cache/`. The patient split is read from `splits/patient_split.csv` (included).
-
-### 4. Final results on the test set (about 1 minute, no training)
-
-```bash
+# 4. final results of both classifiers on the test set (about 1 minute on a CPU)
 python -m src.hparam test
 ```
 
-Loads the two final models shipped in `models/hparam/` (3 networks each, with their thresholds) and
-writes, for each, `results/hparam/<cnn|rnn>/test_metrics.json` (WA, confusion matrix, recall, precision,
-F1, 95% interval), `test_predictions.csv` and `confusion_matrix_test.png`, plus
-`results/hparam/test_summary.csv`.
+Step 4 prints, for the CNN and the RNN, the weighted accuracy, the patient-level confusion matrix, the
+recall per class and the 95% interval, and saves them in `results/hparam/`. Expected output:
 
-### 5. Hyperparameter search and final models (optional, a few hours)
-
-```bash
-python -m src.hparam stage1 cnn     # 17 configurations x 1 seed  (CRNN, GPU)
-python -m src.hparam stage2 cnn     # the best 3 with 2 more seeds
-python -m src.hparam stage1 rnn     # 16 configurations x 1 seed  (recurrent-only network)
-python -m src.hparam stage2 rnn
-python -m src.hparam table rnn      # tables of both stages
-python -m src.hparam final cnn      # 3-seed ensemble of the chosen configuration, thresholds on validation
-python -m src.hparam cv cnn         # 5-fold cross-validation of the chosen configuration
+```
+model   config    val_wa_ensemble  test_wa  ci95_low  ci95_high  macro_f1  recall_Present  recall_Unknown  recall_Absent
+  cnn   baseline            0.824    0.859     0.783      0.922     0.660           0.966           0.222          0.875
+  rnn   c09                 0.820    0.844     0.769      0.907     0.662           0.966           0.333          0.808
 ```
 
-Transfer learning for the RNN (PhysioNet/CinC 2016 data, 190 MB, see `src/transfer.py`):
+The patient split (`splits/patient_split.csv`) is included, so step 3 gives the same subsets. After step 2,
+the patient table must be at `data/circor/training_data.csv` and the recordings in
+`data/circor/training_data/`.
 
-```bash
-mkdir -p data/pcg2016 && curl -o data/pcg2016/training.zip https://physionet-open.s3.amazonaws.com/challenge-2016/1.0.0/training.zip
-unzip -q data/pcg2016/training.zip -d data/pcg2016/raw
-python -m src.transfer preprocess
-python -m src.transfer pretrain --config c09
-python -m src.transfer finetune --config c09
-python -m src.hparam final rnn      # keeps transfer learning only if its mean validation WA is higher
-```
-
-Device: on an Apple GPU (`mps`) convolutions and LSTMs are fast but GRUs are about 3 times slower than on
-the CPU, so `src/hparam.py` runs GRU configurations on the CPU (`ML2_DEVICE` overrides the choice). With
-16 GB of unified memory, `PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.4 PYTORCH_MPS_LOW_WATERMARK_RATIO=0.3`
-keeps the GPU from taking all the memory. Runs whose result exists are skipped, so the search can be
-stopped and resumed.
-
-### 6. First-protocol experiments (optional)
-
-The architecture comparisons of sections [CNN](#2-cnn-telma-freitas) and [RNN](#3-rnn-yunnie-zita), with
-fixed hyperparameters:
-
-```bash
-python -m src.experiments --list              # 8 CNN experiments, seeds 42, 1, 2
-python -m src.experiments crnn_specaug
-python -m src.final_evaluation                # first final CNN (3 CRNN, shipped in models/) on the test set
-python -m src.rnn train all                   # 11 RNN experiments x 3 seeds (models/rnn/ shipped)
-python -m src.rnn ensembles                   # recurrent-only final RNN chosen on validation
-python -m src.rnn test
-python -m src.cv crnn                         # 5-fold cross-validation of the first CNN
-```
-
-### 7. Predictions on the hidden data (bonus)
-
-With the hidden recordings in a folder such as `data/hidden/` (patient `.txt` and `.wav` files; the
-`.hea` headers, labels and `.tsv` files are not needed):
+### Predictions on the hidden data (bonus)
 
 ```bash
 python -m src.predict --recordings-dir data/hidden
 ```
 
-Computes the spectrograms (same pipeline, training statistics) in `data/cache_hidden/` and writes
-`submission/predictions.csv` (`patient_id,murmur`, one row per patient) with the final model of higher
-mean validation WA over its 3 seeds (the CNN: the only final model with a cross-validation estimate). `--model cnn` or `--model rnn` forces one. The
-command warns if the number of predictions differs from the number of patient files.
+`data/hidden/` holds the patient `.txt` and `.wav` files (no labels needed). The command computes the
+spectrograms with the same pipeline and writes `submission/predictions.csv` (`patient_id,murmur`, one row per
+patient) with the CNN, the only final model with a cross-validation estimate (`--model rnn` uses the RNN).
 
-### Notebook
+### Notebook (optional)
 
-`notebooks/ml2_heart_murmur_final.ipynb` walks through everything with explanations: pre-processing,
-split and evaluation (section 1), the CNN (2.1) and RNN (2.2) experiments, the first final model (3) and
-the hyperparameter search, transfer learning and final models (4). It imports the code from `src/`,
-needs steps 1 to 3, and trains nothing by default: it reads `results/` and `models/`. On Google Colab,
-run its first cell (it mounts Drive, downloads the data and builds the cache).
+`notebooks/ml2_heart_murmur_final.ipynb` explains every step with figures and tables. It imports the code from
+`src/`, needs steps 1 to 3, and trains nothing (it reads `results/` and `models/`), so it runs in a few minutes.
+On Google Colab, run its first cell: it mounts Google Drive, downloads the data and builds the cache.
+
+### Retraining (optional, hours)
+
+Each command skips the runs whose results already exist, so it can be stopped and resumed.
+
+| What | Command | Time (Apple M5) |
+|---|---|---|
+| CNN experiments of section 2 (8 x 3 seeds) | `python -m src.experiments all` | ~2 h |
+| first final CNN on the test set | `python -m src.final_evaluation` | 1 min |
+| RNN experiments of section 3 (11 x 3 seeds) | `python -m src.rnn train all` ; `python -m src.rnn ensembles` ; `python -m src.rnn test` | ~1.5 h |
+| hyperparameter search, CNN | `python -m src.hparam stage1 cnn` ; `python -m src.hparam stage2 cnn` | ~1.5 h |
+| hyperparameter search, RNN | `python -m src.hparam stage1 rnn` ; `python -m src.hparam stage2 rnn` | ~3 h |
+| cross-validation of CNN configurations | `python -m src.cv crnn` ; `python -m src.hparam cv cnn --configs c11` | ~30 min each |
+| transfer learning (RNN) | see `src/transfer.py` (downloads PhysioNet 2016, 190 MB) | ~1.5 h |
+| final models (thresholds on validation) | `python -m src.hparam final cnn` ; `python -m src.hparam final rnn` | seconds |
+| figures | `python -m src.plots` ; `python -m src.eda` ; `python -m src.rnn figures` | 1 min |
+
+Devices: CUDA or Apple GPU are used when available. On an Apple GPU, GRUs are slower than on the CPU, so the
+search runs them on the CPU (`ML2_DEVICE=cpu` forces the CPU everywhere). With 16 GB of unified memory, set
+`PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.4 PYTORCH_MPS_LOW_WATERMARK_RATIO=0.3` so the GPU does not take all of it.
+`requirements-lock.txt` has the exact package versions used for `results/`.
 
 ## Method
 
