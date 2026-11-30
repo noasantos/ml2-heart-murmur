@@ -1,0 +1,12 @@
+{
+  "ensemble": "3 best RNN (gru_400_bi)",
+  "members": [
+    "gru_400_bi_seed42",
+    "gru_400_bi_seed1",
+    "gru_400_bi_seed2"
+  ],
+  "t_present": 0.4,
+  "t_unknown": 0.6,
+  "val_wa": 0.7746,
+  "selection": "best validation WA among the recurrent-only ensembles of results/rnn/ensembles.csv"
+}

@@ -1,0 +1,87 @@
+
+===== gru_400_seed42: GRU, 400 steps (25,155 parameters, device cpu)
+epoch 01 | train loss 1.0395 | val WA 0.5352 (thresholds 0.5, 0.6) | 51 s
+epoch 02 | train loss 0.9619 | val WA 0.6444 (thresholds 0.35, 0.6) | 53 s
+epoch 03 | train loss 0.8750 | val WA 0.6796 (thresholds 0.5, 0.6) | 49 s
+epoch 04 | train loss 0.8030 | val WA 0.7218 (thresholds 0.35, 0.6) | 48 s
+epoch 05 | train loss 0.7564 | val WA 0.7465 (thresholds 0.55, 0.55) | 55 s
+epoch 06 | train loss 0.7237 | val WA 0.7711 (thresholds 0.25, 0.8) | 50 s
+epoch 07 | train loss 0.6911 | val WA 0.7465 (thresholds 0.25, 0.75) | 63 s
+epoch 08 | train loss 0.6592 | val WA 0.7676 (thresholds 0.55, 0.8) | 49 s
+epoch 09 | train loss 0.6570 | val WA 0.7324 (thresholds 0.35, 0.65) | 40 s
+epoch 10 | train loss 0.6265 | val WA 0.7570 (thresholds 0.15, 0.8) | 37 s
+epoch 11 | train loss 0.6052 | val WA 0.7606 (thresholds 0.35, 0.8) | 38 s
+epoch 12 | train loss 0.5961 | val WA 0.7183 (thresholds 0.35, 0.75) | 36 s
+early stopping: 6 epochs without improvement (best epoch: 6)
+gru_400_seed42: best val WA 0.7711 at epoch 6
+
+===== gru_400_bi_seed42: GRU, 400 steps, bidirectional (50,307 parameters, device cpu)
+epoch 01 | train loss 1.0098 | val WA 0.5563 (thresholds 0.45, 0.6) | 86 s
+epoch 02 | train loss 0.9402 | val WA 0.6092 (thresholds 0.5, 0.6) | 99 s
+epoch 03 | train loss 0.8691 | val WA 0.6901 (thresholds 0.5, 0.65) | 88 s
+epoch 04 | train loss 0.7798 | val WA 0.7993 (thresholds 0.35, 0.6) | 81 s
+epoch 05 | train loss 0.7350 | val WA 0.7641 (thresholds 0.3, 0.9) | 79 s
+epoch 06 | train loss 0.7046 | val WA 0.7782 (thresholds 0.3, 0.7) | 73 s
+epoch 07 | train loss 0.6742 | val WA 0.7570 (thresholds 0.5, 0.75) | 72 s
+epoch 08 | train loss 0.6598 | val WA 0.7606 (thresholds 0.55, 0.8) | 103 s
+epoch 09 | train loss 0.6238 | val WA 0.7711 (thresholds 0.4, 0.6) | 77 s
+epoch 10 | train loss 0.6139 | val WA 0.7535 (thresholds 0.6, 0.6) | 111 s
+early stopping: 6 epochs without improvement (best epoch: 4)
+gru_400_bi_seed42: best val WA 0.7993 at epoch 4
+                       group                                                    description  parameters  seeds  val_wa_mean  val_wa_std best_epochs  seconds_per_epoch
+experiment                                                                                                                                                            
+crnn_lstm_specaug  crnn_lstm  CRNN-LSTM: 3 Conv1d blocks of the 1D CNN + bidirectional LSTM      244035      3        0.809       0.025  [17, 2, 5]             11.633
+gru_400_bi            tuning                                  GRU, 400 steps, bidirectional       50307      1        0.799         NaN         [4]             86.900
+lstm_400              phase1                                                LSTM, 400 steps       33475      2        0.792       0.035    [26, 12]             17.200
+gru_400               phase1                                                 GRU, 400 steps       25155      3        0.782       0.009   [6, 6, 8]             47.467
+
+===== rnn_400_seed42: simple RNN (tanh), 400 steps of 10 ms (8,515 parameters, device cpu)
+epoch 01 | train loss 1.0676 | val WA 0.5176 (thresholds 0.45, 0.5) | 21 s
+epoch 02 | train loss 1.0401 | val WA 0.4965 (thresholds 0.35, 0.45) | 28 s
+epoch 03 | train loss 1.0484 | val WA 0.5387 (thresholds 0.45, 0.5) | 22 s
+epoch 04 | train loss 1.0604 | val WA 0.5634 (thresholds 0.4, 0.45) | 21 s
+epoch 05 | train loss 1.0558 | val WA 0.5458 (thresholds 0.3, 0.5) | 18 s
+epoch 06 | train loss 1.0447 | val WA 0.5493 (thresholds 0.45, 0.5) | 17 s
+epoch 07 | train loss 1.0473 | val WA 0.5880 (thresholds 0.45, 0.55) | 16 s
+epoch 08 | train loss 1.0419 | val WA 0.5458 (thresholds 0.4, 0.45) | 17 s
+epoch 09 | train loss 1.0515 | val WA 0.5141 (thresholds 0.3, 0.4) | 20 s
+epoch 10 | train loss 1.0537 | val WA 0.5423 (thresholds 0.4, 0.5) | 28 s
+epoch 11 | train loss 1.0420 | val WA 0.5282 (thresholds 0.3, 0.5) | 23 s
+epoch 12 | train loss 1.0305 | val WA 0.5493 (thresholds 0.45, 0.55) | 27 s
+epoch 13 | train loss 1.0513 | val WA 0.5282 (thresholds 0.4, 0.45) | 21 s
+early stopping: 6 epochs without improvement (best epoch: 7)
+rnn_400_seed42: best val WA 0.5880 at epoch 7
+
+===== rnn_200_seed42: simple RNN (tanh), 200 steps of 20 ms (8,515 parameters, device cpu)
+epoch 01 | train loss 1.0570 | val WA 0.5423 (thresholds 0.45, 0.5) | 14 s
+epoch 02 | train loss 1.0449 | val WA 0.5035 (thresholds 0.2, 0.5) | 16 s
+epoch 03 | train loss 1.0297 | val WA 0.5387 (thresholds 0.45, 0.5) | 20 s
+epoch 04 | train loss 1.0471 | val WA 0.5070 (thresholds 0.45, 0.5) | 24 s
+epoch 05 | train loss 1.0406 | val WA 0.5493 (thresholds 0.35, 0.55) | 18 s
+epoch 06 | train loss 1.0264 | val WA 0.5915 (thresholds 0.45, 0.45) | 11 s
+epoch 07 | train loss 1.0335 | val WA 0.5704 (thresholds 0.55, 0.6) | 12 s
+epoch 08 | train loss 1.0406 | val WA 0.5599 (thresholds 0.4, 0.45) | 9 s
+epoch 09 | train loss 1.0369 | val WA 0.5282 (thresholds 0.25, 0.5) | 10 s
+epoch 10 | train loss 1.0308 | val WA 0.5951 (thresholds 0.5, 0.55) | 12 s
+epoch 11 | train loss 1.0304 | val WA 0.5246 (thresholds 0.5, 0.55) | 10 s
+epoch 12 | train loss 1.0300 | val WA 0.5317 (thresholds 0.45, 0.45) | 11 s
+epoch 13 | train loss 1.0298 | val WA 0.5599 (thresholds 0.4, 0.5) | 12 s
+epoch 14 | train loss 1.0221 | val WA 0.6021 (thresholds 0.45, 0.5) | 15 s
+epoch 15 | train loss 1.0240 | val WA 0.5282 (thresholds 0.45, 0.55) | 13 s
+epoch 16 | train loss 1.0231 | val WA 0.5845 (thresholds 0.45, 0.4) | 14 s
+epoch 17 | train loss 1.0144 | val WA 0.5669 (thresholds 0.45, 0.5) | 12 s
+epoch 18 | train loss 1.0171 | val WA 0.5493 (thresholds 0.5, 0.5) | 13 s
+epoch 19 | train loss 1.0102 | val WA 0.5775 (thresholds 0.35, 0.5) | 15 s
+epoch 20 | train loss 1.0121 | val WA 0.5915 (thresholds 0.45, 0.55) | 14 s
+early stopping: 6 epochs without improvement (best epoch: 14)
+rnn_200_seed42: best val WA 0.6021 at epoch 14
+
+===== gru_200_seed42: GRU, 200 steps (25,155 parameters, device cpu)
+epoch 01 | train loss 1.0113 | val WA 0.6232 (thresholds 0.55, 0.6) | 25 s
+epoch 02 | train loss 0.8859 | val WA 0.6303 (thresholds 0.65, 0.7) | 24 s
+epoch 03 | train loss 0.8135 | val WA 0.7007 (thresholds 0.35, 0.7) | 33 s
+epoch 04 | train loss 0.7627 | val WA 0.7394 (thresholds 0.4, 0.65) | 29 s
+epoch 05 | train loss 0.7230 | val WA 0.7570 (thresholds 0.65, 0.6) | 27 s
+epoch 06 | train loss 0.7039 | val WA 0.7324 (thresholds 0.35, 0.75) | 26 s
+epoch 07 | train loss 0.6773 | val WA 0.7148 (thresholds 0.35, 0.8) | 23 s
+epoch 08 | train loss 0.6489 | val WA 0.7500 (thresholds 0.5, 0.75) | 24 s

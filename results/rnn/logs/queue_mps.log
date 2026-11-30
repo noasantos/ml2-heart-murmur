@@ -1,0 +1,196 @@
+
+===== crnn_lstm_specaug_seed42: CRNN-LSTM: 3 Conv1d blocks of the 1D CNN + bidirectional LSTM (244,035 parameters, device mps)
+epoch 01 | train loss 0.8988 | val WA 0.6972 (thresholds 0.25, 0.75) | 12 s
+epoch 02 | train loss 0.7328 | val WA 0.7183 (thresholds 0.15, 0.8) | 22 s
+epoch 03 | train loss 0.6665 | val WA 0.7394 (thresholds 0.8, 0.55) | 21 s
+epoch 04 | train loss 0.6343 | val WA 0.7500 (thresholds 0.25, 0.75) | 18 s
+epoch 05 | train loss 0.6140 | val WA 0.7535 (thresholds 0.5, 0.75) | 11 s
+epoch 06 | train loss 0.5896 | val WA 0.7676 (thresholds 0.3, 0.9) | 10 s
+epoch 07 | train loss 0.5615 | val WA 0.7500 (thresholds 0.35, 0.85) | 8 s
+epoch 08 | train loss 0.5469 | val WA 0.7430 (thresholds 0.2, 0.85) | 9 s
+epoch 09 | train loss 0.5151 | val WA 0.7007 (thresholds 0.45, 0.8) | 10 s
+epoch 10 | train loss 0.5010 | val WA 0.7324 (thresholds 0.3, 0.85) | 9 s
+epoch 11 | train loss 0.4867 | val WA 0.7641 (thresholds 0.25, 0.9) | 9 s
+epoch 12 | train loss 0.4748 | val WA 0.7746 (thresholds 0.35, 0.9) | 9 s
+epoch 13 | train loss 0.4600 | val WA 0.7711 (thresholds 0.3, 0.75) | 8 s
+epoch 14 | train loss 0.4332 | val WA 0.7817 (thresholds 0.2, 0.95) | 9 s
+epoch 15 | train loss 0.4065 | val WA 0.7676 (thresholds 0.3, 0.9) | 9 s
+epoch 16 | train loss 0.3855 | val WA 0.7711 (thresholds 0.4, 0.9) | 9 s
+epoch 17 | train loss 0.3819 | val WA 0.8063 (thresholds 0.25, 0.95) | 8 s
+epoch 18 | train loss 0.3552 | val WA 0.7570 (thresholds 0.25, 0.95) | 10 s
+epoch 19 | train loss 0.3458 | val WA 0.7394 (thresholds 0.15, 0.8) | 12 s
+epoch 20 | train loss 0.3279 | val WA 0.7606 (thresholds 0.4, 0.8) | 10 s
+epoch 21 | train loss 0.3067 | val WA 0.7606 (thresholds 0.25, 0.5) | 12 s
+epoch 22 | train loss 0.2971 | val WA 0.7852 (thresholds 0.45, 0.95) | 14 s
+epoch 23 | train loss 0.2826 | val WA 0.7958 (thresholds 0.2, 0.95) | 12 s
+early stopping: 6 epochs without improvement (best epoch: 17)
+crnn_lstm_specaug_seed42: best val WA 0.8063 at epoch 17
+
+===== crnn_lstm_specaug_seed1: CRNN-LSTM: 3 Conv1d blocks of the 1D CNN + bidirectional LSTM (244,035 parameters, device mps)
+epoch 01 | train loss 0.8823 | val WA 0.7606 (thresholds 0.3, 0.65) | 13 s
+epoch 02 | train loss 0.7274 | val WA 0.8345 (thresholds 0.3, 0.85) | 12 s
+epoch 03 | train loss 0.6701 | val WA 0.7641 (thresholds 0.3, 0.7) | 13 s
+epoch 04 | train loss 0.6393 | val WA 0.7394 (thresholds 0.35, 0.85) | 12 s
+epoch 05 | train loss 0.6114 | val WA 0.7606 (thresholds 0.3, 0.9) | 12 s
+epoch 06 | train loss 0.5797 | val WA 0.7958 (thresholds 0.3, 0.7) | 10 s
+epoch 07 | train loss 0.5653 | val WA 0.7887 (thresholds 0.45, 0.75) | 11 s
+epoch 08 | train loss 0.5439 | val WA 0.7324 (thresholds 0.5, 0.8) | 10 s
+early stopping: 6 epochs without improvement (best epoch: 2)
+crnn_lstm_specaug_seed1: best val WA 0.8345 at epoch 2
+
+===== crnn_lstm_specaug_seed2: CRNN-LSTM: 3 Conv1d blocks of the 1D CNN + bidirectional LSTM (244,035 parameters, device mps)
+epoch 01 | train loss 0.8956 | val WA 0.7183 (thresholds 0.5, 0.8) | 11 s
+epoch 02 | train loss 0.7263 | val WA 0.7746 (thresholds 0.4, 0.55) | 12 s
+epoch 03 | train loss 0.6640 | val WA 0.7500 (thresholds 0.7, 0.7) | 11 s
+epoch 04 | train loss 0.6330 | val WA 0.7289 (thresholds 0.5, 0.85) | 11 s
+epoch 05 | train loss 0.6074 | val WA 0.7852 (thresholds 0.25, 0.85) | 11 s
+epoch 06 | train loss 0.5793 | val WA 0.7570 (thresholds 0.35, 0.85) | 16 s
+epoch 07 | train loss 0.5568 | val WA 0.7465 (thresholds 0.35, 0.9) | 14 s
+epoch 08 | train loss 0.5387 | val WA 0.7289 (thresholds 0.65, 0.85) | 12 s
+epoch 09 | train loss 0.5153 | val WA 0.7500 (thresholds 0.2, 0.85) | 11 s
+epoch 10 | train loss 0.4934 | val WA 0.7500 (thresholds 0.45, 0.85) | 10 s
+epoch 11 | train loss 0.4720 | val WA 0.7570 (thresholds 0.5, 0.75) | 13 s
+early stopping: 6 epochs without improvement (best epoch: 5)
+crnn_lstm_specaug_seed2: best val WA 0.7852 at epoch 5
+                       group                                                    description  parameters  seeds  val_wa_mean  val_wa_std best_epochs  seconds_per_epoch
+experiment                                                                                                                                                            
+crnn_lstm_specaug  crnn_lstm  CRNN-LSTM: 3 Conv1d blocks of the 1D CNN + bidirectional LSTM      244035      3        0.809       0.025  [17, 2, 5]             11.633
+
+===== lstm_400_seed42: LSTM, 400 steps (33,475 parameters, device mps)
+epoch 01 | train loss 1.0436 | val WA 0.5423 (thresholds 0.5, 0.5) | 29 s
+epoch 02 | train loss 0.9878 | val WA 0.6056 (thresholds 0.45, 0.55) | 22 s
+epoch 03 | train loss 0.9595 | val WA 0.6021 (thresholds 0.55, 0.6) | 23 s
+epoch 04 | train loss 0.9318 | val WA 0.6338 (thresholds 0.7, 0.6) | 21 s
+epoch 05 | train loss 0.9134 | val WA 0.6268 (thresholds 0.55, 0.65) | 18 s
+epoch 06 | train loss 0.8716 | val WA 0.6514 (thresholds 0.5, 0.6) | 17 s
+epoch 07 | train loss 0.8732 | val WA 0.6232 (thresholds 0.6, 0.6) | 17 s
+epoch 08 | train loss 0.8452 | val WA 0.6021 (thresholds 0.4, 0.65) | 15 s
+epoch 09 | train loss 0.8085 | val WA 0.6408 (thresholds 0.75, 0.65) | 15 s
+epoch 10 | train loss 0.7977 | val WA 0.6901 (thresholds 0.75, 0.65) | 15 s
+epoch 11 | train loss 0.7825 | val WA 0.6408 (thresholds 0.55, 0.65) | 16 s
+epoch 12 | train loss 0.7573 | val WA 0.6866 (thresholds 0.55, 0.7) | 16 s
+epoch 13 | train loss 0.7390 | val WA 0.6725 (thresholds 0.35, 0.7) | 15 s
+epoch 14 | train loss 0.7491 | val WA 0.6901 (thresholds 0.35, 0.7) | 16 s
+epoch 15 | train loss 0.7155 | val WA 0.7077 (thresholds 0.5, 0.5) | 14 s
+epoch 16 | train loss 0.7044 | val WA 0.7289 (thresholds 0.45, 0.7) | 18 s
+epoch 17 | train loss 0.6792 | val WA 0.7324 (thresholds 0.45, 0.65) | 15 s
+epoch 18 | train loss 0.6711 | val WA 0.7289 (thresholds 0.35, 0.8) | 25 s
+epoch 19 | train loss 0.6489 | val WA 0.7570 (thresholds 0.5, 0.5) | 18 s
+epoch 20 | train loss 0.6399 | val WA 0.7359 (thresholds 0.3, 0.7) | 17 s
+epoch 21 | train loss 0.6268 | val WA 0.7641 (thresholds 0.3, 0.75) | 21 s
+epoch 22 | train loss 0.6177 | val WA 0.7394 (thresholds 0.5, 0.8) | 19 s
+epoch 23 | train loss 0.6055 | val WA 0.7289 (thresholds 0.25, 0.8) | 26 s
+epoch 24 | train loss 0.5972 | val WA 0.7148 (thresholds 0.45, 0.7) | 17 s
+epoch 25 | train loss 0.5788 | val WA 0.7641 (thresholds 0.35, 0.6) | 18 s
+epoch 26 | train loss 0.5707 | val WA 0.7676 (thresholds 0.4, 0.6) | 18 s
+epoch 27 | train loss 0.5629 | val WA 0.7641 (thresholds 0.45, 0.75) | 18 s
+epoch 28 | train loss 0.5586 | val WA 0.7289 (thresholds 0.35, 0.9) | 20 s
+epoch 29 | train loss 0.5526 | val WA 0.7500 (thresholds 0.35, 0.7) | 18 s
+epoch 30 | train loss 0.5286 | val WA 0.7183 (thresholds 0.25, 0.65) | 18 s
+lstm_400_seed42: best val WA 0.7676 at epoch 26
+
+===== lstm_400_seed1: LSTM, 400 steps (33,475 parameters, device mps)
+epoch 01 | train loss 1.0426 | val WA 0.5563 (thresholds 0.55, 0.45) | 19 s
+epoch 02 | train loss 0.9696 | val WA 0.6338 (thresholds 0.55, 0.55) | 17 s
+epoch 03 | train loss 0.9470 | val WA 0.6268 (thresholds 0.4, 0.6) | 15 s
+epoch 04 | train loss 0.9135 | val WA 0.6303 (thresholds 0.6, 0.55) | 16 s
+epoch 05 | train loss 0.8754 | val WA 0.7113 (thresholds 0.4, 0.55) | 16 s
+epoch 06 | train loss 0.8468 | val WA 0.6514 (thresholds 0.55, 0.7) | 17 s
+epoch 07 | train loss 0.8243 | val WA 0.7183 (thresholds 0.35, 0.6) | 16 s
+epoch 08 | train loss 0.7993 | val WA 0.7077 (thresholds 0.35, 0.7) | 20 s
+epoch 09 | train loss 0.7650 | val WA 0.7782 (thresholds 0.3, 0.7) | 16 s
+epoch 10 | train loss 0.7580 | val WA 0.7570 (thresholds 0.3, 0.75) | 17 s
+epoch 11 | train loss 0.7335 | val WA 0.7394 (thresholds 0.3, 0.7) | 15 s
+epoch 12 | train loss 0.7073 | val WA 0.8169 (thresholds 0.45, 0.65) | 15 s
+epoch 13 | train loss 0.6957 | val WA 0.7711 (thresholds 0.3, 0.75) | 15 s
+epoch 14 | train loss 0.6863 | val WA 0.7746 (thresholds 0.5, 0.8) | 15 s
+epoch 15 | train loss 0.6594 | val WA 0.7817 (thresholds 0.45, 0.75) | 14 s
+epoch 16 | train loss 0.6553 | val WA 0.7324 (thresholds 0.35, 0.75) | 14 s
+epoch 17 | train loss 0.6546 | val WA 0.7852 (thresholds 0.6, 0.8) | 14 s
+epoch 18 | train loss 0.6363 | val WA 0.7887 (thresholds 0.35, 0.7) | 15 s
+early stopping: 6 epochs without improvement (best epoch: 12)
+lstm_400_seed1: best val WA 0.8169 at epoch 12
+
+===== lstm_400_seed2: LSTM, 400 steps (33,475 parameters, device mps)
+epoch 01 | train loss 1.0457 | val WA 0.5282 (thresholds 0.4, 0.55) | 29 s
+epoch 02 | train loss 1.0032 | val WA 0.5563 (thresholds 0.5, 0.5) | 25 s
+epoch 03 | train loss 0.9719 | val WA 0.5915 (thresholds 0.45, 0.6) | 22 s
+epoch 04 | train loss 0.9500 | val WA 0.5986 (thresholds 0.5, 0.6) | 18 s
+epoch 05 | train loss 0.9114 | val WA 0.6197 (thresholds 0.45, 0.7) | 16 s
+epoch 06 | train loss 0.8883 | val WA 0.6479 (thresholds 0.6, 0.6) | 17 s
+epoch 07 | train loss 0.8660 | val WA 0.6972 (thresholds 0.65, 0.6) | 15 s
+epoch 08 | train loss 0.8387 | val WA 0.6232 (thresholds 0.5, 0.7) | 15 s
+epoch 09 | train loss 0.8090 | val WA 0.6866 (thresholds 0.35, 0.7) | 18 s
+epoch 10 | train loss 0.7761 | val WA 0.7042 (thresholds 0.45, 0.7) | 17 s
+epoch 11 | train loss 0.7671 | val WA 0.7113 (thresholds 0.5, 0.7) | 32 s
+epoch 12 | train loss 0.7481 | val WA 0.6549 (thresholds 0.5, 0.8) | 31 s
+epoch 13 | train loss 0.7309 | val WA 0.7289 (thresholds 0.55, 0.7) | 17 s
+epoch 14 | train loss 0.7316 | val WA 0.6937 (thresholds 0.55, 0.8) | 16 s
+epoch 15 | train loss 0.7096 | val WA 0.7007 (thresholds 0.35, 0.8) | 18 s
+epoch 16 | train loss 0.7060 | val WA 0.7148 (thresholds 0.45, 0.75) | 21 s
+epoch 17 | train loss 0.6916 | val WA 0.7218 (thresholds 0.3, 0.8) | 22 s
+epoch 18 | train loss 0.6772 | val WA 0.7641 (thresholds 0.5, 0.75) | 22 s
+epoch 19 | train loss 0.6604 | val WA 0.7570 (thresholds 0.5, 0.75) | 21 s
+epoch 20 | train loss 0.6483 | val WA 0.7359 (thresholds 0.75, 0.65) | 16 s
+epoch 21 | train loss 0.6417 | val WA 0.7289 (thresholds 0.45, 0.75) | 16 s
+epoch 22 | train loss 0.6339 | val WA 0.7535 (thresholds 0.35, 0.7) | 15 s
+epoch 23 | train loss 0.6034 | val WA 0.7359 (thresholds 0.45, 0.8) | 15 s
+epoch 24 | train loss 0.6076 | val WA 0.7254 (thresholds 0.25, 0.75) | 15 s
+early stopping: 6 epochs without improvement (best epoch: 18)
+lstm_400_seed2: best val WA 0.7641 at epoch 18
+
+===== lstm_200_seed42: LSTM, 200 steps (33,475 parameters, device mps)
+epoch 01 | train loss 1.0235 | val WA 0.5493 (thresholds 0.6, 0.5) | 14 s
+epoch 02 | train loss 0.9369 | val WA 0.6549 (thresholds 0.7, 0.65) | 13 s
+epoch 03 | train loss 0.8804 | val WA 0.6549 (thresholds 0.65, 0.55) | 17 s
+epoch 04 | train loss 0.8277 | val WA 0.6690 (thresholds 0.4, 0.6) | 14 s
+epoch 05 | train loss 0.7851 | val WA 0.7394 (thresholds 0.35, 0.6) | 14 s
+epoch 06 | train loss 0.7573 | val WA 0.7042 (thresholds 0.35, 0.6) | 19 s
+epoch 07 | train loss 0.7503 | val WA 0.7324 (thresholds 0.55, 0.6) | 12 s
+epoch 08 | train loss 0.7330 | val WA 0.7042 (thresholds 0.4, 0.7) | 14 s
+epoch 09 | train loss 0.7213 | val WA 0.7113 (thresholds 0.4, 0.6) | 13 s
+epoch 10 | train loss 0.7057 | val WA 0.7324 (thresholds 0.55, 0.6) | 14 s
+epoch 11 | train loss 0.6929 | val WA 0.7500 (thresholds 0.35, 0.7) | 17 s
+epoch 12 | train loss 0.6809 | val WA 0.7676 (thresholds 0.55, 0.6) | 19 s
+epoch 13 | train loss 0.6637 | val WA 0.7289 (thresholds 0.5, 0.65) | 22 s
+epoch 14 | train loss 0.6562 | val WA 0.7500 (thresholds 0.25, 0.75) | 14 s
+epoch 15 | train loss 0.6535 | val WA 0.7430 (thresholds 0.55, 0.6) | 11 s
+epoch 16 | train loss 0.6394 | val WA 0.7535 (thresholds 0.4, 0.9) | 12 s
+epoch 17 | train loss 0.6268 | val WA 0.7218 (thresholds 0.55, 0.7) | 10 s
+epoch 18 | train loss 0.6178 | val WA 0.7148 (thresholds 0.3, 0.85) | 12 s
+early stopping: 6 epochs without improvement (best epoch: 12)
+lstm_200_seed42: best val WA 0.7676 at epoch 12
+
+===== lstm_200_seed1: LSTM, 200 steps (33,475 parameters, device mps)
+epoch 01 | train loss 1.0205 | val WA 0.5880 (thresholds 0.55, 0.55) | 11 s
+epoch 02 | train loss 0.9329 | val WA 0.6162 (thresholds 0.6, 0.5) | 11 s
+epoch 03 | train loss 0.8866 | val WA 0.6549 (thresholds 0.75, 0.55) | 13 s
+epoch 04 | train loss 0.8389 | val WA 0.6444 (thresholds 0.4, 0.65) | 14 s
+epoch 05 | train loss 0.8008 | val WA 0.7359 (thresholds 0.5, 0.55) | 13 s
+epoch 06 | train loss 0.7644 | val WA 0.7289 (thresholds 0.35, 0.7) | 14 s
+epoch 07 | train loss 0.7523 | val WA 0.7535 (thresholds 0.3, 0.55) | 12 s
+epoch 08 | train loss 0.7272 | val WA 0.7430 (thresholds 0.35, 0.65) | 12 s
+epoch 09 | train loss 0.7231 | val WA 0.7430 (thresholds 0.35, 0.7) | 11 s
+epoch 10 | train loss 0.7063 | val WA 0.7430 (thresholds 0.45, 0.75) | 14 s
+epoch 11 | train loss 0.6871 | val WA 0.7430 (thresholds 0.35, 0.65) | 12 s
+epoch 12 | train loss 0.6728 | val WA 0.7430 (thresholds 0.4, 0.75) | 11 s
+epoch 13 | train loss 0.6637 | val WA 0.8028 (thresholds 0.5, 0.6) | 12 s
+epoch 14 | train loss 0.6427 | val WA 0.7324 (thresholds 0.25, 0.7) | 11 s
+epoch 15 | train loss 0.6323 | val WA 0.7430 (thresholds 0.45, 0.75) | 12 s
+epoch 16 | train loss 0.6224 | val WA 0.7606 (thresholds 0.35, 0.7) | 13 s
+epoch 17 | train loss 0.6149 | val WA 0.7887 (thresholds 0.7, 0.65) | 19 s
+epoch 18 | train loss 0.6080 | val WA 0.7676 (thresholds 0.35, 0.6) | 15 s
+epoch 19 | train loss 0.5867 | val WA 0.7324 (thresholds 0.4, 0.7) | 12 s
+early stopping: 6 epochs without improvement (best epoch: 13)
+lstm_200_seed1: best val WA 0.8028 at epoch 13
+
+===== lstm_200_seed2: LSTM, 200 steps (33,475 parameters, device mps)
+epoch 01 | train loss 1.0195 | val WA 0.5986 (thresholds 0.4, 0.55) | 12 s
+epoch 02 | train loss 0.9334 | val WA 0.6197 (thresholds 0.45, 0.6) | 13 s
+epoch 03 | train loss 0.8892 | val WA 0.6514 (thresholds 0.45, 0.65) | 14 s
+epoch 04 | train loss 0.8593 | val WA 0.6479 (thresholds 0.5, 0.65) | 11 s
+epoch 05 | train loss 0.8365 | val WA 0.7254 (thresholds 0.55, 0.7) | 12 s
+epoch 06 | train loss 0.7988 | val WA 0.7324 (thresholds 0.7, 0.65) | 12 s
+epoch 07 | train loss 0.7878 | val WA 0.7148 (thresholds 0.5, 0.7) | 11 s
+epoch 08 | train loss 0.7557 | val WA 0.7183 (thresholds 0.55, 0.6) | 12 s
+epoch 09 | train loss 0.7467 | val WA 0.7007 (thresholds 0.3, 0.8) | 12 s

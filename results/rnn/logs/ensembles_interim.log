@@ -1,0 +1,7 @@
+ensemble '3 CRNN-LSTM (4 blocks)' skipped, missing: ['crnn_lstm4_specaug_seed42', 'crnn_lstm4_specaug_seed1', 'crnn_lstm4_specaug_seed2']
+                            ensemble  models  val_wa  t_present  t_unknown  recurrent_only  final
+0                        3 CRNN-LSTM       3  0.8310       0.30       0.85           False  False
+1               CRNN-LSTM + CRNN-GRU       6  0.8099       0.35       0.85           False  False
+2  CRNN-LSTM + best RNN (gru_400_bi)       6  0.7817       0.30       0.50           False  False
+3            3 best RNN (gru_400_bi)       3  0.7746       0.40       0.60            True   True
+final RNN model written to /Users/noasantos/Documents/Projects/ml2-heart-murmur/.claude/worktrees/rnn-repro-9f36bd/models/rnn/final_rnn_ensemble.json

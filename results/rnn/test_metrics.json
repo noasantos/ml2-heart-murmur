@@ -1,0 +1,69 @@
+{
+  "final_model": {
+    "ensemble": "3 best RNN (gru_400_bi)",
+    "members": [
+      "gru_400_bi_seed42",
+      "gru_400_bi_seed1",
+      "gru_400_bi_seed2"
+    ],
+    "t_present": 0.4,
+    "t_unknown": 0.6,
+    "val_wa": 0.7746,
+    "selection": "best validation WA among the recurrent-only ensembles of results/rnn/ensembles.csv"
+  },
+  "always_present_wa": 0.5253623188405797,
+  "weighted_accuracy": 0.8079710144927537,
+  "accuracy": 0.795774647887324,
+  "macro_f1": 0.6455672867437573,
+  "confusion_matrix": [
+    [
+      26,
+      2,
+      15
+    ],
+    [
+      0,
+      3,
+      5
+    ],
+    [
+      3,
+      4,
+      84
+    ]
+  ],
+  "recall_Present": 0.896551724137931,
+  "precision_Present": 0.6046511627906976,
+  "f1_Present": 0.7222222222222221,
+  "recall_Unknown": 0.3333333333333333,
+  "precision_Unknown": 0.375,
+  "f1_Unknown": 0.35294117647058826,
+  "recall_Absent": 0.8076923076923077,
+  "precision_Absent": 0.9230769230769231,
+  "f1_Absent": 0.8615384615384616,
+  "reference_notebook_final": {
+    "ensemble": "CRNN-LSTM + CRNN-GRU",
+    "val_wa": 0.8099,
+    "t_present": 0.35,
+    "t_unknown": 0.85,
+    "test_wa": 0.8659420289855072,
+    "test_macro_f1": 0.6518560822387207,
+    "confusion_matrix": [
+      [
+        28,
+        3,
+        8
+      ],
+      [
+        0,
+        1,
+        0
+      ],
+      [
+        1,
+        5,
+        96
+      ]
+    ]
+  }
+}
