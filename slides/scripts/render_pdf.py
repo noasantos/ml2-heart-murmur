@@ -60,7 +60,7 @@ document.fonts.ready.then(() => setTimeout(() => {
     }
     if (foot && bottom > 900) probs.push('content reaches y ' + bottom + ' (footer band starts at 920)');
     if (!foot && bottom > 1000) probs.push('content reaches y ' + bottom);
-    for (const e of s.querySelectorAll('p,td,th')) {
+    for (const e of s.querySelectorAll('p,td,th,.dp-val')) {
       if (e.scrollWidth > e.clientWidth + 2) probs.push('text wider than its box: ' + e.textContent.trim().slice(0, 40));
     }
     res.slides.push({id: s.id, bottom, problems: [...new Set(probs)]});

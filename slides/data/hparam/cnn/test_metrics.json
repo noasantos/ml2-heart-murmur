@@ -1,0 +1,89 @@
+{
+ "final_model": {
+  "model": "cnn",
+  "config": "baseline",
+  "source": "first_protocol",
+  "transfer_learning": false,
+  "hp": {
+   "lr": 0.001,
+   "weight_decay": 0.0001,
+   "batch_size": 64,
+   "specaug": "default",
+   "class_weights": "inverse",
+   "hidden": 64,
+   "dropout": 0.3
+  },
+  "models": [
+   "models/crnn_specaug_seed42.pt",
+   "models/crnn_specaug_seed1.pt",
+   "models/crnn_specaug_seed2.pt"
+  ],
+  "t_present": 0.4,
+  "t_unknown": 0.65,
+  "val_wa_ensemble": 0.8239,
+  "val_wa_seeds": [
+   0.8075333333333332,
+   0.010747247709685184
+  ],
+  "selection": "highest 5-fold cross-validation WA among baseline, c08, c11",
+  "cv": [
+   {
+    "config": "baseline",
+    "cv_wa": 0.7733860342555995,
+    "cv_wa_tuned_on_all": 0.7918313570487484,
+    "cv_recall_Present": 0.8266666666666667,
+    "cv_recall_Unknown": 0.288135593220339,
+    "cv_recall_Absent": 0.8510998307952623
+   },
+   {
+    "config": "c08",
+    "cv_wa": 0.769433465085639,
+    "cv_wa_tuned_on_all": 0.7878787878787878,
+    "cv_recall_Present": 0.8533333333333334,
+    "cv_recall_Unknown": 0.23728813559322035,
+    "cv_recall_Absent": 0.8223350253807107
+   },
+   {
+    "config": "c11",
+    "cv_wa": 0.730566534914361,
+    "cv_wa_tuned_on_all": 0.769433465085639,
+    "cv_recall_Present": 0.84,
+    "cv_recall_Unknown": 0.2033898305084746,
+    "cv_recall_Absent": 0.7495769881556683
+   }
+  ]
+ },
+ "ci95": [
+  0.782608695652174,
+  0.9219412954667856
+ ],
+ "weighted_accuracy": 0.8586956521739131,
+ "accuracy": 0.852112676056338,
+ "macro_f1": 0.6603716710564823,
+ "confusion_matrix": [
+  [
+   28,
+   3,
+   7
+  ],
+  [
+   0,
+   2,
+   6
+  ],
+  [
+   1,
+   4,
+   91
+  ]
+ ],
+ "recall_Present": 0.9655172413793104,
+ "precision_Present": 0.7368421052631579,
+ "f1_Present": 0.835820895522388,
+ "recall_Unknown": 0.2222222222222222,
+ "precision_Unknown": 0.25,
+ "f1_Unknown": 0.23529411764705882,
+ "recall_Absent": 0.875,
+ "precision_Absent": 0.9479166666666666,
+ "f1_Absent": 0.91
+}

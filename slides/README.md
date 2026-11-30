@@ -11,16 +11,17 @@
 | Chapter | Slides | Who | Time |
 |---|---|---|---|
 | 01 Listen: task and metric, signal, window → child + protocol | 1–4 | Noa | ~2.5 min |
-| 02 See: CNN experiments, CRNN, CNN result | 5–7 | Telma | ~2.5 min |
-| 03 Remember: RNN experiments, final RNN | 8–9 | Yunnie | ~2 min |
+| 02 See: CNN experiments, CRNN, search vs CV + CNN result | 5–7 | Telma | ~2.5 min |
+| 03 Remember: RNN experiments, search + transfer learning, final RNN | 8–9 | Yunnie | ~2 min |
 | 04 Judge: comparison, limitations, future work | 10 | Noa, then one line each | ~1.5 min |
 
 ## Rebuild
 
 Every number comes from `results/`, `splits/` or `slides/data/`. RNN experiments:
 `slides/data/rnn_experiments.csv` (results/rnn/experiments.csv of the RNN reproduction, commit 8007415).
-Final models of both classifiers: `slides/data/final.json`, marked *provisional* until the
-hyperparameter search lands. No single-model or single-variant test number is shown.
+Final models of both classifiers: `slides/data/hparam/` (copy of `results/hparam/` from branch
+`experiments/final-cleanup`, commit 76aa291) and `slides/data/final.json`. Test numbers appear only for the
+two final models (CNN: original 3 × CRNN, chosen by 5-fold CV; RNN: c09 bi-GRU, chosen on validation, no CV).
 
 ```bash
 .venv/bin/python slides/scripts/extract_signal.py   # real PCG excerpts -> slides/data/signal.json (needs data/circor)

@@ -1,0 +1,68 @@
+{
+ "final_model": {
+  "model": "rnn",
+  "config": "c09",
+  "transfer_learning": false,
+  "hp": {
+   "lr": 0.0003,
+   "weight_decay": 0.0,
+   "batch_size": 64,
+   "specaug": "strong",
+   "class_weights": "sqrt",
+   "cell": "gru",
+   "hidden": 128,
+   "num_layers": 2,
+   "bidirectional": true,
+   "pooling": "last",
+   "time_pool": 2,
+   "dropout": 0.3
+  },
+  "models": [
+   "models/hparam/rnn/c09_seed42.pt",
+   "models/hparam/rnn/c09_seed1.pt",
+   "models/hparam/rnn/c09_seed2.pt"
+  ],
+  "t_present": 0.25,
+  "t_unknown": 0.5,
+  "val_wa_ensemble": 0.8204225352112676,
+  "val_wa_seeds": [
+   0.8157276995305165,
+   0.010164617415310283
+  ],
+  "selection": "best mean validation WA over 3 seeds among the top-3 stage-1 configurations",
+  "cv": []
+ },
+ "ci95": [
+  0.7689393939393939,
+  0.9065743944636678
+ ],
+ "weighted_accuracy": 0.8442028985507246,
+ "accuracy": 0.8098591549295775,
+ "macro_f1": 0.662280701754386,
+ "confusion_matrix": [
+  [
+   28,
+   3,
+   16
+  ],
+  [
+   0,
+   3,
+   4
+  ],
+  [
+   1,
+   3,
+   84
+  ]
+ ],
+ "recall_Present": 0.9655172413793104,
+ "precision_Present": 0.5957446808510638,
+ "f1_Present": 0.7368421052631579,
+ "recall_Unknown": 0.3333333333333333,
+ "precision_Unknown": 0.42857142857142855,
+ "f1_Unknown": 0.375,
+ "recall_Absent": 0.8076923076923077,
+ "precision_Absent": 0.9545454545454546,
+ "f1_Absent": 0.875
+}

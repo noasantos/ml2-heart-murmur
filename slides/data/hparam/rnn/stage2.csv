@@ -1,0 +1,5 @@
+config,seeds,val_wa_mean,val_wa_std,val_wa_seed42,best_epochs,parameters,lr,weight_decay,batch_size,specaug,class_weights,cell,hidden,num_layers,bidirectional,pooling,time_pool,dropout
+c09,3,0.8157276995305165,0.010164617415310283,0.8274647887323944,"[4, 10, 8]",446211,0.0003,0.0,64,strong,sqrt,gru,128,2,True,last,2,0.3
+c08,3,0.7910798122065729,0.011318838921353292,0.795774647887324,"[2, 3, 10]",50115,0.001,0.0,64,default,inverse,gru,64,2,False,last,2,0.0
+c12,3,0.7887323943661971,0.010563380281690196,0.7992957746478874,"[12, 14, 16]",15843,0.0003,0.0,32,default,sqrt,gru,32,2,False,last,1,0.3
+c09 (pre-trained on PhysioNet 2016),3,0.807511737089202,0.005378609970605405,0.8063380281690141,"[6, 5, 7]",446211,0.0003,0.0,64,strong,sqrt,gru,128,2,True,last,2,0.3

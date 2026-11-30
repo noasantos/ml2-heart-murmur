@@ -1,0 +1,17 @@
+config,seed,val_wa,best_epoch,epochs_run,t_present,t_unknown,truncated,parameters,seconds_per_epoch,minutes,device,lr,weight_decay,batch_size,specaug,class_weights,cell,hidden,num_layers,bidirectional,pooling,time_pool,dropout
+c09,42,0.8274647887323944,8,14,0.25,0.45,False,446211,64.3,15.0,cpu,0.0003,0.0,64,strong,sqrt,gru,128,2,True,last,2,0.3
+c12,42,0.7992957746478874,16,17,0.2,0.55,True,15843,89.7,25.4,cpu,0.0003,0.0,32,default,sqrt,gru,32,2,False,last,1,0.3
+c08,42,0.795774647887324,10,16,0.35,0.75,False,50115,16.8,4.5,cpu,0.001,0.0,64,default,inverse,gru,64,2,False,last,2,0.0
+baseline,42,0.7922535211267606,9,15,0.4,0.6,False,50307,34.3,8.6,cpu,0.001,0.0001,64,default,inverse,gru,64,1,True,last,1,0.0
+c11,42,0.7887323943661971,1,7,0.5,0.55,False,446211,214.3,25.0,cpu,0.003,0.0001,32,default,sqrt,gru,128,2,True,mean,2,0.0
+c04,42,0.7852112676056338,11,17,0.15,0.55,False,66947,28.5,8.1,mps,0.003,0.0,32,none,sqrt,lstm,64,1,True,mean,2,0.0
+c10,42,0.7852112676056338,6,12,0.5,0.7,False,50307,72.7,14.5,cpu,0.001,0.0001,32,strong,inverse,gru,64,1,True,last,1,0.3
+c13,42,0.778169014084507,10,16,0.25,0.6,False,25283,38.2,10.2,mps,0.003,0.001,32,default,sqrt,lstm,32,1,True,mean,1,0.0
+c14,42,0.7746478873239436,11,17,0.45,0.65,False,19011,31.1,8.8,cpu,0.001,0.001,128,default,inverse,gru,32,1,True,mean,2,0.0
+c01,42,0.7676056338028169,8,14,0.35,0.35,False,199427,28.0,6.6,mps,0.0003,0.0001,32,none,sqrt,lstm,128,1,True,last,2,0.0
+c03,42,0.7676056338028169,4,10,0.5,0.55,False,66755,8.9,1.5,mps,0.0003,0.001,64,default,inverse,lstm,64,2,False,mean,2,0.3
+c02,42,0.7464788732394366,7,13,0.3,0.4,False,50371,18.1,4.1,mps,0.001,0.0001,128,none,sqrt,lstm,32,2,True,mean,4,0.0
+c16,42,0.7464788732394366,19,25,0.35,0.5,False,19011,24.0,10.0,cpu,0.0003,0.001,32,none,sqrt,gru,32,1,True,last,4,0.0
+c06,42,0.7323943661971831,3,9,0.55,0.65,False,149763,50.1,7.5,cpu,0.001,0.001,128,none,inverse,gru,128,1,True,mean,1,0.0
+c15,42,0.7077464788732394,16,22,0.25,0.6,False,25283,44.7,16.4,mps,0.003,0.0,32,none,sqrt,lstm,32,1,True,last,1,0.3
+c05,42,0.6584507042253521,11,17,0.8,0.55,False,21091,7.5,2.1,mps,0.0003,0.0001,128,none,inverse,lstm,32,2,False,last,1,0.0

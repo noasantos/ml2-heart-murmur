@@ -1,23 +1,14 @@
 {
-  "note": "Final models of both classifiers are being re-selected (hyperparameter search on validation, transfer learning for the RNN) on branch experiments/final-cleanup. Until 'status' is 'final', the deck marks them provisional and shows no RNN test number.",
+  "note": "Final models: copies of results/hparam/ from branch experiments/final-cleanup (commit 76aa291) in slides/data/hparam/. The deck reads its numbers from there.",
   "cnn": {
-    "status": "provisional",
-    "source": "results/test_metrics.json (first protocol: 3 x CRNN, fixed hyperparameters)"
+    "status": "final",
+    "source": "slides/data/hparam/cnn/ (final = the original 3 x CRNN; chosen by 5-fold CV among baseline, c08, c11)"
   },
   "rnn": {
-    "status": "provisional",
-    "architecture": null,
-    "params": null,
-    "val_wa_single_mean": null,
-    "val_wa_single_std": null,
-    "val_wa_ensemble": null,
-    "cv_wa": null,
-    "t_present": null,
-    "t_unknown": null,
-    "test_wa": null,
-    "ci95": null,
-    "confusion_matrix": null,
-    "transfer_learning_kept": null
+    "status": "final",
+    "source": "slides/data/hparam/rnn/ (final = c09, bi-GRU 2 x 128, 200 steps, from scratch; no CV)",
+    "architecture": "bidirectional GRU, 2 layers x 128 units, last hidden state, 200 steps, dropout 0.3",
+    "transfer_learning_kept": false
   },
   "rnn_first_protocol": {
     "source": "slides/data/rnn_experiments.csv = results/rnn/experiments.csv at commit 8007415 (branch claude/rnn-repro-9f36bd): notebook section 2.2 retrained, 3 seeds each",

@@ -113,7 +113,7 @@ b { font-weight: 600; }
 .tight .dp-label, .tight .dp-val { font-size: 24px; }
 .dp-label.strong, .dp-val.strong, .dp-note.strong { font-weight: 600; }
 .dp-plot { position: relative; }
-.dp-val { font-family: var(--mono); font-size: 26px; color: var(--body); }
+.dp-val { font-family: var(--mono); font-size: 26px; color: var(--body); white-space: nowrap; }
 .dp-note { font-family: var(--mono); font-size: 24px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
 .dot { position: absolute; width: 22px; height: 22px; box-sizing: border-box; }
 .dot.big { width: 30px; height: 30px; }

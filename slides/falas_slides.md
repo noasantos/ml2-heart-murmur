@@ -1,6 +1,6 @@
 # Falas por slide (geradas de slides/scripts/build_deck.py)
 
-Os números marcados *provisional* na parte RNN mudam quando a reprodução terminar.
+Números finais: results/hparam/ (cópia em slides/data/hparam/).
 
 ## 1. Can a network hear a heart murmur?
 
@@ -25,10 +25,10 @@ Escolhas e porquê:
 4) Janelas de 4 s com passo de 2 s: entrada de tamanho fixo, 3 a 5 batimentos por janela, e muito mais exemplos (24 mil janelas de treino). Janelas de 6 s foram piores (0.748).
 5) Etiqueta por gravação: se o sopro não foi ouvido naquela válvula, essa gravação treina como Absent.
 
-## 4. Any valve can flag the child; the test decided nothing
+## 4. Any valve flags the child; test read once
 
 NOA (60 s). Como passamos de janelas para uma previsão por criança, e como medimos.
-Primeiro, a probabilidade de uma gravação é a média das suas janelas de 4 s. Depois, uma regra hierárquica sobre as válvulas: se alguma tem P(Present) acima de 0.40, a criança é Present; senão, se alguma tem P(Unknown) acima de 0.65, é Unknown; senão é Absent.
+Primeiro, a probabilidade de uma gravação é a média das suas janelas de 4 s. Depois, uma regra hierárquica sobre as válvulas: se alguma tem P(Present) acima de t_P, a criança é Present; senão, se alguma tem P(Unknown) acima de t_U, é Unknown; senão é Absent.
 Porquê o máximo e não a média: o sopro pode ouvir-se só numa válvula. Este exemplo é real (previsões fora do fold): três válvulas parecem normais, só a tricúspide dispara com 0.79, e a regra apanha o sopro. Com a média, perdíamos esta criança. Testámos média e top-2 em validação cruzada: top-2 deu +0.01, dentro do ruído.
 Em baixo, o protocolo. Dividimos por criança, estratificado pela etiqueta: 654 treino, 146 validação, 142 teste. Na auditoria encontrámos 70 crianças com dois IDs (foram a duas campanhas); agrupámo-las para nunca estarem em treino e teste.
 Todas as escolhas (arquitetura, época, limiares, ensemble) foram feitas em validação ou em validação cruzada de 5 folds nos 800. O teste foi lido uma vez por modelo final. Normalização só com o treino, métrica igual ao código oficial, e modelos só com metadados não passam do trivial.
@@ -52,12 +52,12 @@ A CNN encontra padrões curtos; a GRU bidirecional lê esses padrões por ordem,
 Comparação em baixo: o CRNN tem 219 mil parâmetros, 51 vezes menos do que a ResNet18 (11.2 milhões), não precisa de pré-treino, treina em 9 s por época contra 53 s, e tem a melhor média de validação.
 Treino: cross-entropy com pesos inversos à frequência das classes, Adam lr 1e-3, weight decay 1e-4, batch 64, gradient clipping 1, early stopping com paciência 6 no WA de validação por paciente.
 
-## 7. Three CRNNs averaged: errors lean to Present, on purpose
+## 7. Tuning fooled validation; CV did not
 
-TELMA (50 s). Comparámos 5 ensembles na validação, definidos antes de ver os resultados. Cada seed erra de forma diferente, por isso a média das 3 CRNN é melhor do que qualquer uma sozinha: 0.824. Misturar arquiteturas (CRNN + ResNet18 + 1D CNN) não ajudou.
-No teste, lido uma vez: WA 0.859, intervalo de confiança 95% por bootstrap de crianças 0.78–0.92.
-Leitura da matriz (linhas = previsão, colunas = verdade): encontramos 28 de 29 Present. Os erros vão para o lado do Present (7 Absent previstos como Present): é de propósito, porque a métrica pesa um sopro falhado 5 vezes mais. Os limiares escolhidos na validação trocam falsos alarmes por quase nenhum sopro perdido.
-O ponto fraco: Unknown, só 2 de 9. Unknown não é um som, é uma etiqueta de qualidade da gravação; essas crianças soam a Present ou a Absent.
+TELMA (60 s). Para o modelo final fizemos uma busca de hiperparâmetros: 17 configurações na validação (WA de 0.746 a 0.856), e as 3 melhores repetidas com 3 seeds. Todas usam SpecAugment forte e ganharam até +0.03 na validação.
+Mas a validação são só 146 crianças, e escolher entre 17 configurações nessas crianças é ajustar-se a elas. Por isso passámos as candidatas pela validação cruzada de 5 folds: a original fica em 0.773, a c08 em 0.769, a c11 cai para 0.731. O ganho era viés de seleção. Escolhemos pela CV, e ganhou o modelo original.
+Resultado: ensemble das 3 CRNN (validação 0.824), teste lido uma vez: WA 0.859, IC 95% por bootstrap de crianças 0.78–0.92.
+Matriz (linhas = previsão, colunas = verdade): 28 de 29 Present encontrados. Os erros vão para o Present (7 Absent previstos como Present): de propósito, a métrica pesa um sopro falhado 5 vezes mais. Ponto fraco: Unknown, 2 de 9.
 Agora a Yunnie com a RNN.
 
 ## 8. Gates matter; the rest moved little
@@ -68,18 +68,19 @@ Diagnóstico: a loss de treino da RNN simples fica em 1.04, perto de ln 3 = 1.10
 Depois afinámos a GRU: bidirecional e duas camadas 0.790, dentro de um desvio padrão; média dos estados pior (0.761).
 O que mais ajudou foi pôr convoluções à frente (0.809), igual ao CRNN da Telma (0.808). Mas aí é a mesma família da CNN, por isso o modelo final da parte RNN é só recorrente.
 
-## 9. The final RNN: searched, pre-trained, tested once
+## 9. Search helped; adult pre-training did not
 
-YUNNIE (40 s). Para o modelo final não ficámos com hiperparâmetros fixos. Fizemos uma busca aleatória na validação: tipo de célula, tamanho, número de camadas, uni ou bidirecional, pooling e número de passos; 16 configurações mais a antiga, uma seed cada; as 4 melhores repetidas com 3 seeds.
-Transfer learning: pré-treinámos a configuração escolhida na base PhysioNet/CinC 2016 (3240 gravações, normal/anormal, outra base) e afinámos no CirCor. Só fica se ganhar ao treino do zero na validação.
-O final é um ensemble de 3 seeds, limiares na validação, estimativa honesta por validação cruzada, e o teste lido uma vez: [ler WA, IC e a matriz quando os números finais chegarem].
-NOTA: números finais ainda em produção.
+YUNNIE (60 s). Para o modelo final da RNN fizemos uma busca aleatória na validação: tipo de célula, tamanho, camadas, direção, número de passos, learning rate, SpecAugment. 16 configurações (WA de 0.658 a 0.827); as 3 melhores repetidas com 3 seeds.
+Ganhou a c09: GRU bidirecional, 2 camadas de 128, 200 passos (frames juntos 2 a 2), SpecAugment forte: 0.816 ± 0.010, contra 0.790 da configuração fixa do primeiro protocolo.
+Transfer learning: pré-treinámos a c09 na PhysioNet/CinC 2016 (3240 gravações, normal/anormal, sobretudo adultos) e afinámos no CirCor: 0.808, abaixo do treino do zero. A regra, fixada antes, era só ficar se ganhasse; não ficou. Gravações de adultos com outros estetoscópios não ajudam a ouvir sopros de crianças.
+Teste, lido uma vez: WA 0.844, IC 95% 0.77–0.91. Encontra os mesmos 28 de 29 Present e mais Unknown (3 de 9), mas com mais falsos alarmes: 16 Absent previstos como Present.
+Limitação: não houve tempo para validação cruzada desta RNN (treina em CPU), por isso o ganho na validação não está verificado como o da CNN.
 
-## 10. CV is the honest number: a tie within noise
+## 10. A tie within noise, and validation flatters
 
-NOA (40 s). Como ler os números. A validação (círculos vazios) é otimista: os limiares e a época foram escolhidos nesses 146 pacientes. Para medir esse viés usámos validação cruzada de 5 folds por criança: limiares escolhidos em 4 folds, aplicados ao 5.º. Dá ~0.77–0.78, cerca de 5 pontos abaixo. É o nosso número principal.
-O teste deu mais (0.86), mas são 142 crianças: um Present vale quase 2 pontos e o intervalo é ±0.07. E calhou ter menos Unknown (9 contra 13), a classe mais difícil. Não é um modelo melhor, é uma amostra mais fácil. A faixa cinzenta são as melhores equipas da PhysioNet 2022 nos mesmos dados públicos: estamos perto.
-Comparação: CNN e RNN empatam dentro do ruído. O limite são os dados, não a arquitetura.
-TELMA (10 s): limitação comum, o Unknown: não é um som, é uma etiqueta de qualidade da gravação. E crianças com menos válvulas têm nota mais baixa.
-YUNNIE (10 s): trabalho futuro: um detetor de qualidade que pede nova gravação em vez de adivinhar, e usar a segmentação S1/S2.
+NOA (45 s). Como ler os números. A validação (círculos vazios) é otimista: limiares, época e, agora, hiperparâmetros foram escolhidos nesses 146 pacientes. Na CNN medimos esse viés com validação cruzada de 5 folds por criança: 0.824 na validação, 0.773 na CV. É o número honesto. A RNN não tem CV, por isso o 0.820 dela também deve estar inflacionado.
+O teste deu 0.859 e 0.844, mas são 142 crianças: um Present vale quase 2 pontos e os intervalos sobrepõem-se quase todo. E o teste calhou ter menos Unknown (9 contra 13), a classe mais difícil. A faixa cinzenta são as melhores equipas da PhysioNet 2022 nos mesmos dados públicos: estamos perto.
+Comparação: as duas famílias empatam. Ambas encontram 28 de 29 Present; a RNN tem mais falsos alarmes, a CNN menos Unknown.
+TELMA (10 s): limitação comum, o Unknown: não é um som, é uma etiqueta de qualidade da gravação. E crianças com menos válvulas têm nota mais baixa (0.76 contra 0.90).
+YUNNIE (10 s): trabalho futuro: validação cruzada da RNN, um detetor de qualidade que pede nova gravação, e usar a segmentação S1/S2.
 NOA: "Obrigada, ficamos para perguntas." O slide fica aqui durante as perguntas.

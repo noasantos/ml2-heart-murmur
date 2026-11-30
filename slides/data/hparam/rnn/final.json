@@ -1,0 +1,33 @@
+{
+ "model": "rnn",
+ "config": "c09",
+ "transfer_learning": false,
+ "hp": {
+  "lr": 0.0003,
+  "weight_decay": 0.0,
+  "batch_size": 64,
+  "specaug": "strong",
+  "class_weights": "sqrt",
+  "cell": "gru",
+  "hidden": 128,
+  "num_layers": 2,
+  "bidirectional": true,
+  "pooling": "last",
+  "time_pool": 2,
+  "dropout": 0.3
+ },
+ "models": [
+  "models/hparam/rnn/c09_seed42.pt",
+  "models/hparam/rnn/c09_seed1.pt",
+  "models/hparam/rnn/c09_seed2.pt"
+ ],
+ "t_present": 0.25,
+ "t_unknown": 0.5,
+ "val_wa_ensemble": 0.8204225352112676,
+ "val_wa_seeds": [
+  0.8157276995305165,
+  0.010164617415310283
+ ],
+ "selection": "best mean validation WA over 3 seeds among the top-3 stage-1 configurations",
+ "cv": []
+}
