@@ -1,0 +1,18 @@
+{
+ "name": "hparam_cnn_c11",
+ "seeds": 1,
+ "wa_cv_single_mean": 0.730566534914361,
+ "wa_cv_single_std": 0.0,
+ "wa_tuned_single_mean": 0.769433465085639,
+ "ens_wa_tuned": 0.769433465085639,
+ "ens_t_present": 0.35,
+ "ens_t_unknown": 0.45,
+ "ens_wa_cv": 0.730566534914361,
+ "ens_recall_Present": 0.84,
+ "ens_recall_Unknown": 0.2033898305084746,
+ "ens_recall_Absent": 0.7495769881556683,
+ "ens_macro_f1": 0.5548387540941847,
+ "mean_best_epoch": 7.8,
+ "minutes": 34.3,
+ "config": "{\"architecture\": \"crnn\", \"model_kwargs\": {\"hidden\": 32, \"dropout\": 0.3}, \"feature\": \"logmel\", \"band\": [25.0, 800.0], \"window_s\": 4.0, \"hop_s\": 2.0, \"trim_to_annotation\": false, \"label_mode\": \"recording\", \"lr\": 0.003, \"weight_decay\": 0.001, \"batch_size\": 32, \"epochs\": 30, \"patience\": 6, \"clip\": 1.0, \"scheduler\": \"none\", \"label_smoothing\": 0.0, \"class_weights\": \"sqrt\", \"n_freq\": 3, \"max_freq\": 12, \"n_time\": 3, \"max_time\": 60, \"select\": \"wa\"}"
+}

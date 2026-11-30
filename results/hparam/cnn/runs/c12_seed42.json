@@ -1,0 +1,25 @@
+{
+ "model": "cnn",
+ "config": "c12",
+ "tag": "",
+ "seed": 42,
+ "hp": {
+  "lr": 0.0003,
+  "weight_decay": 0.0,
+  "batch_size": 128,
+  "specaug": "strong",
+  "class_weights": "sqrt",
+  "hidden": 128,
+  "dropout": 0.5
+ },
+ "val_wa": 0.8309859154929577,
+ "best_epoch": 4,
+ "epochs_run": 10,
+ "t_present": 0.35,
+ "t_unknown": 0.5,
+ "truncated": false,
+ "parameters": 343235,
+ "seconds_per_epoch": 9.7,
+ "minutes": 1.6,
+ "device": "mps"
+}

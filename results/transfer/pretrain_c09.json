@@ -1,0 +1,24 @@
+{
+ "config": "c09",
+ "hp": {
+  "lr": 0.0003,
+  "weight_decay": 0.0,
+  "batch_size": 64,
+  "specaug": "strong",
+  "class_weights": "sqrt",
+  "cell": "gru",
+  "hidden": 128,
+  "num_layers": 2,
+  "bidirectional": true,
+  "pooling": "last",
+  "time_pool": 2,
+  "dropout": 0.3
+ },
+ "best_epoch": 16,
+ "heldout_loss": 0.17902256277276035,
+ "heldout_binary_wa": 0.92,
+ "train_windows": 31569,
+ "heldout_windows": 3413,
+ "recordings": 3240,
+ "heldout_recordings": 319
+}

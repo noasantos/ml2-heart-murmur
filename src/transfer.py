@@ -91,18 +91,19 @@ def preprocess(workers: int = 6) -> pd.DataFrame:
     return man
 
 
-def _chosen_rnn():
+def _chosen_rnn(config: str | None = None):
+    """The RNN configuration to pre-train: ``config``, else the one chosen by the search."""
     from . import hparam
 
-    config = hparam.stage2_table("rnn").index[0]
+    config = config or hparam.stage2_table("rnn").index[0]
     return config, hparam.configurations("rnn")[config]
 
 
-def pretrain(seed: int = 42) -> Path:
+def pretrain(seed: int = 42, config: str | None = None) -> Path:
     from . import hparam
     from .fasttrain import build_windows, fit, save_model
 
-    config, hp = _chosen_rnn()
+    config, hp = _chosen_rnn(config)
     device = hparam.job_device("rnn", hp)
     cfg = hparam.train_config("rnn", hp)
     cfg = replace(cfg, epochs=20, patience=4, select="loss")
@@ -133,10 +134,10 @@ def pretrain(seed: int = 42) -> Path:
     return path
 
 
-def finetune(seeds=(42, 1, 2)) -> None:
+def finetune(seeds=(42, 1, 2), config: str | None = None) -> None:
     from . import hparam
 
-    config, hp = _chosen_rnn()
+    config, hp = _chosen_rnn(config)
     device = hparam.job_device("rnn", hp)
     ckpt = torch.load(TL_MODELS / f"pretrained_rnn_{config}.pt", map_location="cpu", weights_only=False)
     windows, stats, labels = hparam.split_windows(hparam.train_config("rnn", hp), device)
@@ -144,17 +145,26 @@ def finetune(seeds=(42, 1, 2)) -> None:
         hparam.run_one("rnn", config, hp, s, windows, stats, labels, device,
                        init_weights=ckpt["weights"], tag="_tl")
     print(hparam.stage2_table("rnn", "_tl").round(4).to_string())
-    print(hparam.stage2_table("rnn").loc[[config]].round(4).to_string())
+    scratch = hparam.stage2_table("rnn")
+    if config in scratch.index:
+        print(scratch.loc[[config]].round(4).to_string())
 
 
 def main():
     p = argparse.ArgumentParser(description="Transfer learning for the RNN (PhysioNet 2016 pre-training).")
     p.add_argument("command", choices=["preprocess", "pretrain", "finetune"])
     p.add_argument("--threads", type=int, default=0)
+    p.add_argument("--seeds", type=int, nargs="+", default=[42, 1, 2])
+    p.add_argument("--config", help="RNN configuration of src/hparam.py (default: the one chosen by the search)")
     args = p.parse_args()
     if args.threads:
         torch.set_num_threads(args.threads)
-    {"preprocess": preprocess, "pretrain": pretrain, "finetune": finetune}[args.command]()
+    if args.command == "preprocess":
+        preprocess()
+    elif args.command == "pretrain":
+        pretrain(config=args.config)
+    else:
+        finetune(seeds=tuple(args.seeds), config=args.config)
 
 
 if __name__ == "__main__":

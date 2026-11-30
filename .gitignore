@@ -46,3 +46,7 @@ env/
 .vscode/
 .idea/
 .DS_Store
+
+# logs of long runs (machine-specific)
+results/hparam/logs/
+results/rnn/logs/

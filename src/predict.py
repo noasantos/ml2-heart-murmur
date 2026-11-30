@@ -12,11 +12,11 @@ data; the ``.hea`` headers are optional::
 2. The windows are standardized with the **training** statistics stored in the
    checkpoints, and the final model gives one label per patient.
 
-Model: ``--model best`` (default) takes the final model of ``src/hparam.py``
-with the higher honest estimate (5-fold cross-validation of its
-configuration, ``python -m src.hparam cv``); ``--model cnn`` or ``rnn`` forces
-one. Writes ``submission/predictions.csv`` (``patient_id,murmur``) and warns if
-the number of predictions differs from the number of patient files.
+Model: ``--model best`` (default) takes the final model with the higher 5-fold
+cross-validation WA (only cross-validated models compete; the test set is not
+used): the CNN. ``--model cnn`` or ``rnn`` forces one. Writes
+``submission/predictions.csv`` (``patient_id,murmur``) and warns if the number of
+predictions differs from the number of patient files.
 """
 
 from __future__ import annotations
@@ -35,22 +35,24 @@ from .features import BAND, variant_name
 from .hparam import HP_RESULTS, predict_patients
 
 
-def honest_estimate(model: str) -> tuple[float, str]:
-    """(estimate, source) of a final model: CV of its configuration, else validation."""
+def cv_estimate(model: str):
+    """5-fold cross-validation WA of the final model's configuration, or None."""
     final = json.loads((HP_RESULTS / model / "final.json").read_text())
-    cv = REPO_ROOT / "results" / "cv" / f"hparam_{model}_{final['config']}" / "summary_1seeds.json"
-    if cv.exists():
-        return json.loads(cv.read_text())["ens_wa_cv"], "5-fold CV"
-    return final["val_wa_ensemble"], "validation (optimistic)"
+    return {r["config"]: r["cv_wa"] for r in final.get("cv", [])}.get(final["config"])
 
 
 def choose_model(name: str) -> str:
+    """``best``: the final model with the higher cross-validation WA. A model chosen on the
+    146 validation patients among many configurations, without a cross-validation check,
+    can be optimistic by several points (it happened to the CNN search), so only
+    cross-validated models compete."""
     if name != "best":
         return name
-    scores = {m: honest_estimate(m) for m in ("cnn", "rnn")}
-    for m, (s, src) in scores.items():
-        print(f"{m}: {s:.3f} ({src})")
-    return max(scores, key=lambda m: scores[m][0])
+    scores = {m: cv_estimate(m) for m in ("cnn", "rnn")}
+    for m, s in scores.items():
+        print(f"{m}: 5-fold CV WA {s:.3f}" if s is not None else f"{m}: no cross-validation estimate")
+    scored = {m: s for m, s in scores.items() if s is not None}
+    return max(scored, key=scored.get) if scored else "cnn"
 
 
 def ensure_cache(recordings_dir: Path, cache_dir: Path) -> pd.DataFrame:

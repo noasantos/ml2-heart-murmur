@@ -61,7 +61,7 @@ from .fasttrain import TrainConfig, best_device, build_windows, feature_stats, f
 HP_RESULTS = REPO_ROOT / "results" / "hparam"
 HP_MODELS = REPO_ROOT / "models" / "hparam"
 N_CONFIGS = 16
-TOP_K = 4
+TOP_K = 3
 SEEDS = (42, 1, 2)
 TIME_LIMIT_S = 25 * 60  # per run in the search; a truncated run keeps its best epoch so far
 
@@ -214,6 +214,18 @@ def stage2_table(model: str, tag: str = "") -> pd.DataFrame:
     return t.join(hp).sort_values(["val_wa_mean", "val_wa_std"], ascending=[False, True])
 
 
+def save_tables(model: str) -> None:
+    """``stage1.csv`` (one row per configuration, seed 42) and ``stage2.csv`` (3 seeds)."""
+    out = HP_RESULTS / model
+    stage1_table(model).drop(columns=["model", "tag"]).to_csv(out / "stage1.csv", index=False)
+    t = stage2_table(model)
+    if model == "rnn":
+        tl = stage2_table(model, "_tl")
+        tl.index = [f"{c} (pre-trained on PhysioNet 2016)" for c in tl.index]
+        t = pd.concat([t, tl])
+    t.to_csv(out / "stage2.csv", index_label="config")
+
+
 def top_configs(model: str) -> list[str]:
     return list(stage1_table(model)["config"].head(TOP_K))
 
@@ -238,10 +250,61 @@ def choose(model: str) -> tuple[str, str]:
     return config, tag
 
 
+def cv_table(model: str) -> pd.DataFrame:
+    """5-fold cross-validation WA (thresholds tuned on the other folds) of every configuration
+    that has one; for the CNN, ``baseline`` is the first-protocol CRNN (``results/cv/crnn``)."""
+    rows = []
+    for d in sorted((REPO_ROOT / "results" / "cv").glob(f"hparam_{model}_*")):
+        f = d / "summary_1seeds.json"
+        if f.exists():
+            rows.append({"config": d.name.split(f"hparam_{model}_", 1)[1], **_cv_row(f)})
+    first = REPO_ROOT / "results" / "cv" / "crnn" / "summary_1seeds.json"
+    if model == "cnn" and first.exists() and not any(r["config"] == "baseline" for r in rows):
+        rows.append({"config": "baseline", **_cv_row(first)})
+    if not rows:
+        return pd.DataFrame(columns=["config", "cv_wa"])
+    return pd.DataFrame(rows).sort_values("cv_wa", ascending=False).reset_index(drop=True)
+
+
+def _cv_row(path: Path) -> dict:
+    d = json.loads(path.read_text())
+    return {"cv_wa": d["ens_wa_cv"], "cv_wa_tuned_on_all": d["ens_wa_tuned"],
+            "cv_recall_Present": d["ens_recall_Present"], "cv_recall_Unknown": d["ens_recall_Unknown"],
+            "cv_recall_Absent": d["ens_recall_Absent"]}
+
+
+def first_protocol_cnn() -> dict:
+    """The first final CNN (section 2: 3 CRNNs of src/experiments.py, models/final_ensemble.json)."""
+    fe = json.loads((REPO_ROOT / "models" / "final_ensemble.json").read_text())
+    runs = pd.read_csv(REPO_ROOT / "results" / "experiments.csv")
+    r = runs.loc[runs["experiment"] == "crnn_specaug", "best_val_wa"]
+    return {"model": "cnn", "config": "baseline", "source": "first_protocol", "transfer_learning": False,
+            "hp": BASELINES["cnn"], "models": [f"models/{m}.pt" for m in fe["members"]],
+            "t_present": fe["t_present"], "t_unknown": fe["t_unknown"], "val_wa_ensemble": fe["val_wa"],
+            "val_wa_seeds": [float(r.mean()), float(r.std(ddof=1))]}
+
+
 def final(model: str) -> dict:
+    """Final model of ``model``. The validation choice (``choose``) is checked with 5-fold
+    cross-validation when it exists for several candidates: the configuration with the
+    highest cross-validation WA is kept (more patients, so less selection bias than the
+    146 validation patients). If that is the configuration used before the search, the
+    first final model is kept as it is."""
     split = load_split()
     labels = split.set_index("patient_id")["murmur"]
     config, tag = choose(model)
+    cvt = cv_table(model)
+    if len(cvt) >= 2 and not tag:
+        by_cv = cvt.iloc[0]["config"]
+        if by_cv != config:
+            print(f"{model}: validation chose {config}, cross-validation chooses {by_cv}")
+            config = by_cv
+    note = ("best mean validation WA over 3 seeds among the top-" + str(TOP_K) + " stage-1 configurations"
+            if len(cvt) < 2 else "highest 5-fold cross-validation WA among " + ", ".join(cvt["config"]))
+    if model == "cnn" and config == "baseline":
+        out = {**first_protocol_cnn(), "selection": note, "cv": cvt.to_dict("records")}
+        (HP_RESULTS / model / "final.json").write_text(json.dumps(out, indent=1))
+        return out
     runs = [f"{config}{tag}_seed{s}" for s in SEEDS]
     probs = np.mean([np.load(run_dir(model) / f"{r}.val_probs.npy") for r in runs], axis=0)
     manifest = pd.read_csv(CACHE_DIR / "manifest.csv")
@@ -252,8 +315,8 @@ def final(model: str) -> dict:
            "models": [str((HP_MODELS / model / f"{r}.pt").relative_to(REPO_ROOT)) for r in runs],
            "t_present": t_p, "t_unknown": t_u, "val_wa_ensemble": wa,
            "val_wa_seeds": stage2_table(model, tag).loc[config, ["val_wa_mean", "val_wa_std"]].tolist(),
-           "selection": "best mean validation WA over 3 seeds among the top-4 stage-1 configurations"
-                        + (" (transfer learning kept: higher mean than training from scratch)" if tag else "")}
+           "selection": note + (" (transfer learning kept: higher mean than training from scratch)" if tag else ""),
+           "cv": cvt.to_dict("records")}
     (HP_RESULTS / model / "final.json").write_text(json.dumps(out, indent=1))
     return out
 
@@ -261,6 +324,16 @@ def final(model: str) -> dict:
 def predict_recordings(final_model: dict, recordings: pd.DataFrame, cache_dir: Path = CACHE_DIR,
                        device=None) -> np.ndarray:
     device = device or best_device()
+    if final_model.get("source") == "first_protocol":  # checkpoints of src/train.py
+        from .data import WindowDataset
+        from .train import load_checkpoint, recording_probabilities as rp_train
+
+        ds = WindowDataset(recordings, cache_dir=cache_dir, stats_dir=CACHE_DIR)
+        out = []
+        for p in final_model["models"]:
+            net, prepare, _ = load_checkpoint(REPO_ROOT / p, device=device)
+            out.append(rp_train(net, ds, prepare))
+        return np.mean(out, axis=0)
     probs, windows = [], None
     for p in final_model["models"]:
         net, prepare, cfg, stats, _ = load_model(REPO_ROOT / p, device)
@@ -312,6 +385,9 @@ def main():
     p.add_argument("--worker", type=int, default=0)
     p.add_argument("--n-workers", type=int, default=1)
     p.add_argument("--threads", type=int, default=0, help="torch CPU threads (0: default)")
+    p.add_argument("--configs", nargs="+", help="only these configurations")
+    p.add_argument("--reverse", action="store_true",
+                   help="take the runs in reverse order (a second process on the same list; done runs are skipped)")
     p.add_argument("--group", choices=["all", "cpu", "mps", "cuda"], default="all",
                    help="only the runs whose device (job_device) is this one: one process per device "
                         "keeps a single copy of the windows in memory")
@@ -320,7 +396,7 @@ def main():
         torch.set_num_threads(args.threads)
 
     if args.command == "test":
-        print(test_finals().round(3).to_string(index=False))
+        print(test_finals((args.model,) if args.model else ("cnn", "rnn")).round(3).to_string(index=False))
         return
     model = args.model
     configs = configurations(model)
@@ -334,11 +410,12 @@ def main():
             print(stage2_table(model, "_tl").round(4).to_string())
         return
     if args.command == "final":
+        save_tables(model)
         print(json.dumps(final(model), indent=1))
         return
     if args.command == "cv":
         from .cv import run_cv
-        config, tag = choose(model)
+        config, tag = (args.configs[0], "") if args.configs else choose(model)
         if tag:
             print("note: CV of the configuration trained from scratch (no pre-training per fold)")
         run_cv(f"hparam_{model}_{config}", train_config(model, configs[config]))
@@ -348,9 +425,13 @@ def main():
         jobs = [(n, SEEDS[0]) for n in configs]
     else:
         jobs = [(n, s) for n in top_configs(model) for s in SEEDS[1:]]
+    if args.configs:
+        jobs = [(n, s) for n, s in jobs if n in args.configs]
     if args.group != "all":
         jobs = [(n, s) for n, s in jobs if job_device(model, configs[n]).type == args.group]
     jobs = jobs[args.worker::args.n_workers]
+    if args.reverse:
+        jobs = jobs[::-1]
     print(f"{model} {args.command}: {len(jobs)} runs", flush=True)
     data = {}  # device -> (windows, stats, labels); the pre-processing is the same for every configuration
     for name, seed in jobs:
@@ -360,7 +441,15 @@ def main():
         device = job_device(model, configs[name])
         if device.type not in data:
             data[device.type] = split_windows(train_config(model, configs[name]), device)
-        run_one(model, name, configs[name], seed, *data[device.type], device)
+        try:
+            run_one(model, name, configs[name], seed, *data[device.type], device)
+        except RuntimeError as err:  # e.g. out of GPU memory under PYTORCH_MPS_HIGH_WATERMARK_RATIO
+            print(f"{model}/{name}_seed{seed}: FAILED ({str(err).splitlines()[0][:200]})", flush=True)
+            out = run_dir(model) / f"{name}_seed{seed}.json"
+            out.write_text(json.dumps({"model": model, "config": name, "tag": "", "seed": seed,
+                                       "hp": configs[name], "val_wa": None, "failed": str(err)[:500]}))
+            if device.type == "mps":
+                torch.mps.empty_cache()
 
 
 def job_device(model: str, hp: dict) -> torch.device:

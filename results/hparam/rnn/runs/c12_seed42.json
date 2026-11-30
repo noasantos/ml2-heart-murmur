@@ -1,0 +1,30 @@
+{
+ "model": "rnn",
+ "config": "c12",
+ "tag": "",
+ "seed": 42,
+ "hp": {
+  "lr": 0.0003,
+  "weight_decay": 0.0,
+  "batch_size": 32,
+  "specaug": "default",
+  "class_weights": "sqrt",
+  "cell": "gru",
+  "hidden": 32,
+  "num_layers": 2,
+  "bidirectional": false,
+  "pooling": "last",
+  "time_pool": 1,
+  "dropout": 0.3
+ },
+ "val_wa": 0.7992957746478874,
+ "best_epoch": 16,
+ "epochs_run": 17,
+ "t_present": 0.2,
+ "t_unknown": 0.55,
+ "truncated": true,
+ "parameters": 15843,
+ "seconds_per_epoch": 89.7,
+ "minutes": 25.4,
+ "device": "cpu"
+}
