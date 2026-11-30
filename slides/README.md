@@ -1,6 +1,6 @@
 # Slides (10-minute presentation, 3 and 10 December 2026)
 
-- **PDF to submit:** `ml2_heart_murmur_slides.pdf` (13 slides + 5 appendix slides, 1920×1080).
+- **PDF to submit:** `ml2_heart_murmur_slides.pdf` (13 slides + 4 appendix slides, 1920×1080).
 - **Live deck (with animations, speaker notes, editable):** the claude.ai Slides artifact
   “Heart murmur detection — ML II” (private to Noa; share it from the page). It can also export PDF/PPTX
   (Share › Export).
@@ -17,8 +17,10 @@
 
 ## Rebuild
 
-Every number comes from `results/`, `splits/` or `slides/data/` (RNN numbers: `slides/data/rnn.json`,
-marked *provisional* until the RNN reproduction lands).
+Every number comes from `results/`, `splits/` or `slides/data/`. RNN experiments:
+`slides/data/rnn_experiments.csv` (results/rnn/experiments.csv of the RNN reproduction, commit 8007415).
+Final models of both classifiers: `slides/data/final.json`, marked *provisional* until the
+hyperparameter search lands. No single-model or single-variant test number is shown.
 
 ```bash
 .venv/bin/python slides/scripts/extract_signal.py   # real PCG excerpts -> slides/data/signal.json (needs data/circor)

@@ -70,24 +70,24 @@ Agora a Yunnie com a RNN.
 ## 9. Without gates the network forgets: a simple RNN stays near chance
 
 YUNNIE (60 s). Na RNN, a mesma janela log-mel é lida como uma sequência: 400 passos de 10 ms, cada passo um vetor de 64 bandas (ou 200 passos, juntando frames 2 a 2).
-Primeira pergunta: que célula recorrente? Mudámos só a célula, com o mesmo protocolo da CNN (3 seeds, SpecAugment, clipping).
-A RNN simples fica em 0.58–0.60, quase igual a dizer sempre Present (0.49). GRU e LSTM chegam a 0.77–0.78: +0.19, muito acima da variação entre seeds.
-Diagnóstico: a loss de treino da RNN simples fica em 1.04, perto de ln 3 = 1.10, que é a loss de adivinhar ao acaso. Mas consegue decorar 200 janelas (loss 0.0007), por isso o código está certo; o problema é de otimização: o gradiente tem de atravessar a mesma camada centenas de vezes e desaparece (vanishing gradient). As portas da GRU e da LSTM guardam a informação e o gradiente ao longo da sequência.
+Primeira pergunta: que célula recorrente? Mudámos só a célula, com o mesmo protocolo da CNN (3 seeds, SpecAugment, gradient clipping).
+A RNN simples fica em 0.577 e 0.574, perto de dizer sempre Present (0.49). GRU e LSTM chegam a 0.77–0.78: cerca de +0.20, muito acima da variação entre seeds.
+Diagnóstico: a loss de treino da RNN simples fica em 1.04, perto de ln 3 = 1.10, que é a loss de adivinhar ao acaso. Mas ela consegue decorar 200 janelas (loss 0.0007), por isso o código está certo; o problema é de otimização: o gradiente atravessa a mesma camada centenas de vezes e desaparece (vanishing gradient). As portas da GRU e da LSTM guardam informação e gradiente ao longo da sequência.
 GRU contra LSTM, 400 contra 200 passos: diferenças dentro de um desvio padrão.
 
-## 10. Reading the window in both directions was the one change that helped
+## 10. Tuning the GRU moved little; convolutions in front helped more, but that is a CRNN
 
-YUNNIE (50 s). Partimos da melhor da fase 1, GRU com 400 passos, e mudámos uma coisa de cada vez.
-Bidirecional: 0.811 ± 0.009, +0.028 com pouca variação. Ler a janela nos dois sentidos deixa cada passo usar o que vem depois: o sopro está entre S1 e S2, e saber onde fica o S2 seguinte ajuda.
-Duas camadas empilhadas (dropout 0.3): igual (0.782). Média de todos os estados escondidos em vez do último: um pouco pior (0.769).
-A GRU bidirecional trabalha diretamente sobre os frames log-mel, com 50 mil parâmetros, e iguala na validação o CRNN da Telma (0.808), que tem 4 vezes mais.
-Também testámos trocar a GRU do CRNN por uma LSTM: não ajudou (0.798).
+YUNNIE (50 s). Partimos da melhor da fase 1 (GRU, 400 passos, 0.782) e mudámos uma coisa de cada vez.
+Bidirecional e duas camadas: os dois 0.790, ganho pequeno, dentro de um desvio padrão. Média de todos os estados escondidos em vez do último: pior (0.761).
+O que ajudou mais foi pôr blocos convolucionais à frente: CRNN com LSTM 0.809, praticamente igual ao CRNN com GRU da Telma (0.808). Mas aí o modelo deixa de ser uma RNN pura: é a mesma família da CNN.
+Por isso, decisão do grupo: o modelo final da parte RNN é só recorrente, lê diretamente os frames log-mel. Assim comparamos duas famílias diferentes.
 
-## 11. The final RNN on the same 142 test children
+## 11. The final RNN: searched, pre-trained, tested once
 
-YUNNIE (40 s). O modelo recorrente final: 3 GRU bidirecionais (seeds 42, 1, 2) com as probabilidades das gravações em média, e limiares escolhidos na validação. Decisão do grupo: o modelo final da parte RNN é só recorrente (sem a parte convolucional), para comparar duas famílias distintas.
-No teste: [ler o WA e o intervalo]. Encontra [x] de 29 Present. Como na CNN, a classe Unknown é a mais difícil.
-NOTA: números marcados provisional até a reprodução terminar.
+YUNNIE (40 s). Para o modelo final não ficámos com hiperparâmetros fixos. Fizemos uma busca aleatória na validação: tipo de célula, tamanho, número de camadas, uni ou bidirecional, pooling e número de passos; 16 configurações mais a antiga, uma seed cada; as 4 melhores repetidas com 3 seeds.
+Transfer learning: pré-treinámos a configuração escolhida na base PhysioNet/CinC 2016 (3240 gravações, normal/anormal, outra base) e afinámos no CirCor. Só fica se ganhar ao treino do zero na validação.
+O final é um ensemble de 3 seeds, limiares na validação, estimativa honesta por validação cruzada, e o teste lido uma vez: [ler WA, IC e a matriz quando os números finais chegarem].
+NOTA: números finais ainda em produção.
 
 ## 12. Validation flatters, the test is noisy: CV is the honest number
 
@@ -114,14 +114,10 @@ Apêndice: verificações de vazamento de dados e atalhos.
 
 Apêndice: todas as variantes em validação cruzada (5 folds por criança, 1 seed salvo indicado). Diferenças de 0.01–0.015 estão dentro da variação entre seeds (0.010 na LSTM). Verde = família CNN, roxo = RNN. 100 passos = frames médios 4 a 4 (40 ms).
 
-## 16. Training settings, side by side
+## 16. Training settings of the first protocol
 
-Apêndice: hiperparâmetros. A RNN usa o mesmo ciclo de treino da CNN (src/train.py), para a comparação ser justa.
+Apêndice: hiperparâmetros do primeiro protocolo (fixos). Os modelos finais saem da busca de hiperparâmetros em curso. A RNN usa o mesmo ciclo de treino da CNN (src/train.py), para a comparação ser justa.
 
 ## 17. Published results on the same task and metric
 
 Apêndice: comparação com a literatura. Os números comparáveis são os de validação cruzada nos dados públicos.
-
-## 18. Single models on the test set do not follow validation
-
-Apêndice: cada modelo individual no teste, só como referência. A ordem no teste não segue a da validação: com 142 crianças, o teste é uma medição ruidosa.

@@ -1,0 +1,30 @@
+{
+  "note": "Final models of both classifiers are being re-selected (hyperparameter search on validation, transfer learning for the RNN) on branch experiments/final-cleanup. Until 'status' is 'final', the deck marks them provisional and shows no RNN test number.",
+  "cnn": {
+    "status": "provisional",
+    "source": "results/test_metrics.json (first protocol: 3 x CRNN, fixed hyperparameters)"
+  },
+  "rnn": {
+    "status": "provisional",
+    "architecture": null,
+    "params": null,
+    "val_wa_single_mean": null,
+    "val_wa_single_std": null,
+    "val_wa_ensemble": null,
+    "cv_wa": null,
+    "t_present": null,
+    "t_unknown": null,
+    "test_wa": null,
+    "ci95": null,
+    "confusion_matrix": null,
+    "transfer_learning_kept": null
+  },
+  "rnn_first_protocol": {
+    "source": "slides/data/rnn_experiments.csv = results/rnn/experiments.csv at commit 8007415 (branch claude/rnn-repro-9f36bd): notebook section 2.2 retrained, 3 seeds each",
+    "baseline_always_present_val": 0.493,
+    "simple_rnn_diagnosis_source": "notebooks/ml2_heart_murmur_final.ipynb, cells 74-76 (Yunnie's run)",
+    "train_loss_plateau": 1.04,
+    "ln3": 1.099,
+    "overfits_200_windows_loss": 0.0007
+  }
+}

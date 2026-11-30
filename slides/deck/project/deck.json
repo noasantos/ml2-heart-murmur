@@ -30,8 +30,7 @@
   "a-leakage",
   "a-cv",
   "a-hparams",
-  "a-literature",
-  "a-testnoise"
+  "a-literature"
  ],
  "sections": {
   "listen": {
@@ -51,7 +50,7 @@
    "start": "honest"
   },
   "appendix": {
-   "description": "Appendix: checks, all CV variants, settings, literature, test noise.",
+   "description": "Appendix: checks, all CV variants, settings, literature.",
    "start": "a-leakage"
   }
  },

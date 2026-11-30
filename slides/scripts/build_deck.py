@@ -75,8 +75,19 @@ def exp_stats(name):
 
 ens = rd("results/ensembles.csv")
 cv = {r["name"] + ("" if r["seeds"] == "1" else f"_{r['seeds']}seeds"): r for r in rd("results/cv/summary.csv")}
-rnn = json.loads((DATA / "rnn.json").read_text())
-rnn_prov = rnn.get("status") != "final"
+final = json.loads((DATA / "final.json").read_text())
+fin = final["rnn"]
+rnn1 = final["rnn_first_protocol"]
+rnn_prov = fin.get("status") != "final"
+cnn_prov = final["cnn"].get("status") != "final"
+rnn_runs = defaultdict(list)
+for r in rd("slides/data/rnn_experiments.csv"):
+    rnn_runs[r["experiment"]].append(r)
+
+
+def rnn_stats(name):
+    v = [float(r["best_val_wa"]) for r in rnn_runs[name]]
+    return {"seeds": v, "mean": mean(v), "std": stdev(v), "params": int(rnn_runs[name][0]["parameters"])}
 assets = json.loads((DATA / "assets.json").read_text())
 signal = json.loads((DATA / "signal.json").read_text())
 
@@ -205,6 +216,7 @@ CH = {
     "app": "Appendix",
 }
 PROV = '<span class="prov">provisional</span>' if rnn_prov else ""
+CPROV = '<span class="prov cnnp">provisional: hyperparameter search in progress</span>' if cnn_prov else ""
 
 # 1 — cover ------------------------------------------------------------------------------------
 cover_wave = waveform_svg(signal["present"]["filtered"], 1920, 260, RED, opacity=0.95,
@@ -420,7 +432,7 @@ rec = [(c, cm_cnn[k][k], sum(cm_cnn[i][k] for i in range(3))) for k, c in enumer
 recl = "".join(f'<p class="chip"><span style="color:{CLS[c]}">●</span> {c} {a}/{b}</p>' for c, a, b in rec)
 body = f'''<div class="row gap64">
 <div class="col gap16" style="width:860px"><p class="kicker">Ensembles compared on validation</p>{ens_plot}
-<p class="cap">Recording probabilities averaged, thresholds re-tuned on validation. Mixing architectures did not help.</p></div>
+<p class="cap">Recording probabilities averaged, thresholds re-tuned on validation. Mixing architectures did not help.</p><p class="cap">{CPROV}</p></div>
 <div class="col gap16" style="width:740px">
 <div class="row gap32 al-end"><p class="hero" style="color:{CNN}">{f3(test_metrics["weighted_accuracy"])}</p>
 <p class="herod">test WA<br>95% CI {lo95:.2f}–{hi95:.2f} · n = {sum(t_cls.values())}</p></div>
@@ -437,56 +449,61 @@ Agora a Yunnie com a RNN.""",
 
 # 9 — RNN gates --------------------------------------------------------------------------------------------
 rows = []
-for r in rnn["phase1"]:
-    gated = r["cell"] != "Simple RNN"
-    rows.append(dict(label=f'{r["cell"]}, {r["steps"]} steps', mean=r["val_mean"], std=r["val_std"], point=True,
-                     color=RNN if gated else GREY, filled=gated, val=f'{f3(r["val_mean"])} ± {r["val_std"]:.3f}'))
-plot = dotplot(rows, 0.45, 0.85, 640, [0.45, 0.55, 0.65, 0.75, 0.85], label_w=330, val_w=230, row_h=64, ref=rnn["baseline_always_present_val"])
-dg = rnn["simple_rnn_diagnosis"]
-body = f'''<div class="row gap64">
+for name, cell, steps in [("rnn_400", "Simple RNN", 400), ("rnn_200", "Simple RNN", 200), ("gru_400", "GRU", 400),
+                          ("gru_200", "GRU", 200), ("lstm_400", "LSTM", 400), ("lstm_200", "LSTM", 200)]:
+    st = rnn_stats(name)
+    gated = cell != "Simple RNN"
+    rows.append(dict(label=f"{cell}, {steps} steps", seeds=st["seeds"], mean=st["mean"], std=st["std"],
+                     color=RNN if gated else GREY, filled=gated, val=f'{f3(st["mean"])} ± {st["std"]:.3f}'))
+gain = mean([rnn_stats(n)["mean"] for n in ("gru_400", "gru_200", "lstm_400", "lstm_200")]) - mean([rnn_stats(n)["mean"] for n in ("rnn_400", "rnn_200")])
+plot = dotplot(rows, 0.45, 0.85, 640, [0.45, 0.55, 0.65, 0.75, 0.85], label_w=330, val_w=230, row_h=64, ref=rnn1["baseline_always_present_val"])
+body = f"""<div class="row gap64">
 <div class="col gap16" style="width:1230px">{plot}
-<p class="cap">Mean of 3 seeds ± 1 std, validation WA. Dashed line: always predict Present ({rnn["baseline_always_present_val"]:.3f}). {PROV}</p></div>
+<p class="cap">Validation WA: dots = seeds 42, 1, 2 · bar = mean · line = ± 1 std. Dashed: always Present ({rnn1["baseline_always_present_val"]:.3f}).</p></div>
 <div class="col gap24 sidecard rise" style="--i:7;width:370px">
 <p class="kicker">Why the simple RNN fails</p>
-<p class="sd">Training loss stays at <b>{dg["train_loss_plateau"]:.2f}</b> ≈ ln 3 = {dg["ln3"]:.2f}: it is guessing.</p>
-<p class="sd">Yet it memorises 200 windows (loss {dg["overfits_200_windows_loss"]}), so the code is right.</p>
-<p class="sd">The gradient fades over 400 steps. Gates keep it alive: <b>+0.19</b>.</p>
-</div></div>'''
+<p class="sd">Training loss stays at <b>{rnn1["train_loss_plateau"]:.2f}</b> ≈ ln 3 = {rnn1["ln3"]:.2f}: it is guessing.</p>
+<p class="sd">Yet it memorises 200 windows (loss {rnn1["overfits_200_windows_loss"]}), so the code is right.</p>
+<p class="sd">The gradient fades over 400 steps. Gates keep it alive: <b>+{gain:.2f}</b>.</p>
+</div></div>"""
 S.append(("rnn-gates", slide("rnn-gates", 9, CH["remember"], "Without gates the network forgets: a simple RNN stays near chance", body,
-"""YUNNIE (60 s). Na RNN, a mesma janela log-mel é lida como uma sequência: 400 passos de 10 ms, cada passo um vetor de 64 bandas (ou 200 passos, juntando frames 2 a 2).
-Primeira pergunta: que célula recorrente? Mudámos só a célula, com o mesmo protocolo da CNN (3 seeds, SpecAugment, clipping).
-A RNN simples fica em 0.58–0.60, quase igual a dizer sempre Present (0.49). GRU e LSTM chegam a 0.77–0.78: +0.19, muito acima da variação entre seeds.
-Diagnóstico: a loss de treino da RNN simples fica em 1.04, perto de ln 3 = 1.10, que é a loss de adivinhar ao acaso. Mas consegue decorar 200 janelas (loss 0.0007), por isso o código está certo; o problema é de otimização: o gradiente tem de atravessar a mesma camada centenas de vezes e desaparece (vanishing gradient). As portas da GRU e da LSTM guardam a informação e o gradiente ao longo da sequência.
+f"""YUNNIE (60 s). Na RNN, a mesma janela log-mel é lida como uma sequência: 400 passos de 10 ms, cada passo um vetor de 64 bandas (ou 200 passos, juntando frames 2 a 2).
+Primeira pergunta: que célula recorrente? Mudámos só a célula, com o mesmo protocolo da CNN (3 seeds, SpecAugment, gradient clipping).
+A RNN simples fica em {f3(rnn_stats('rnn_400')['mean'])} e {f3(rnn_stats('rnn_200')['mean'])}, perto de dizer sempre Present (0.49). GRU e LSTM chegam a 0.77–0.78: cerca de +{gain:.2f}, muito acima da variação entre seeds.
+Diagnóstico: a loss de treino da RNN simples fica em 1.04, perto de ln 3 = 1.10, que é a loss de adivinhar ao acaso. Mas ela consegue decorar 200 janelas (loss 0.0007), por isso o código está certo; o problema é de otimização: o gradiente atravessa a mesma camada centenas de vezes e desaparece (vanishing gradient). As portas da GRU e da LSTM guardam informação e gradiente ao longo da sequência.
 GRU contra LSTM, 400 contra 200 passos: diferenças dentro de um desvio padrão.""",
-"Source: notebooks/ml2_heart_murmur_final.ipynb §2.2 (provisional until results/rnn/ lands)")))
+"Source: results/rnn/experiments.csv (notebook §2.2 retrained, 3 seeds); diagnosis: notebook §2.2.1")))
 
 # 10 — RNN tuning --------------------------------------------------------------------------------------------
-crnn_ref = exp_stats("crnn_specaug")["mean"]
+crnn_cnn = exp_stats("crnn_specaug")
+tune = [("gru_400", "GRU, 400 steps (phase-1 best)", False), ("gru_400_bi", "+ bidirectional", False),
+        ("gru_400_2layers", "+ 2 layers, dropout 0.3", False), ("gru_400_mean", "mean of hidden states", False),
+        ("crnn_lstm_specaug", "Conv1d + bi-LSTM", True)]
 rows = []
-for r in rnn["tuning"]:
-    best = r["name"] == "gru_400_bi"
-    rows.append(dict(label=r["label"], mean=r["val_mean"], std=r["val_std"], point=True, color=RNN if best else GREY,
-                     filled=best, val=f'{f3(r["val_mean"])} ± {r["val_std"]:.3f}', strong=best))
-plot = dotplot(rows, 0.74, 0.83, 470, [0.74, 0.77, 0.80, 0.83], label_w=330, val_w=230, row_h=84, ref=crnn_ref)
-fin = rnn["final"]
-lanes = f'''<div class="bigru rise" style="--i:5">
-<div class="gin"><p class="abh">400 steps × 64 bands</p><p class="abd">10 ms per step</p></div>
-<div class="lanes"><div class="lane"><p class="abh">GRU →</p><p class="abd">reads S1 → S2</p></div><div class="lane"><p class="abh">GRU ←</p><p class="abd">reads S2 → S1</p></div></div>
-<div class="gin"><p class="abh">[h→ ; h←] → Linear</p><p class="abd">128 → P / U / A</p></div>
-<p class="cap">{fin["params"]:,} weights, {exp_stats("crnn_specaug")["params"] / fin["params"]:.1f}× fewer than the CRNN</p></div>'''
-body = f'''<div class="row gap48">
-<div class="col gap16" style="width:1060px">{plot}
-<p class="cap">GRU, 400 steps, one change at a time; 3 seeds. Dashed line: the CNN’s CRNN ({f3(crnn_ref)}). {PROV}</p></div>
-<div style="width:556px">{lanes}</div></div>'''
-S.append(("rnn-tuning", slide("rnn-tuning", 10, CH["remember"], "Reading the window in both directions was the one change that helped", body,
-"""YUNNIE (50 s). Partimos da melhor da fase 1, GRU com 400 passos, e mudámos uma coisa de cada vez.
-Bidirecional: 0.811 ± 0.009, +0.028 com pouca variação. Ler a janela nos dois sentidos deixa cada passo usar o que vem depois: o sopro está entre S1 e S2, e saber onde fica o S2 seguinte ajuda.
-Duas camadas empilhadas (dropout 0.3): igual (0.782). Média de todos os estados escondidos em vez do último: um pouco pior (0.769).
-A GRU bidirecional trabalha diretamente sobre os frames log-mel, com 50 mil parâmetros, e iguala na validação o CRNN da Telma (0.808), que tem 4 vezes mais.
-Também testámos trocar a GRU do CRNN por uma LSTM: não ajudou (0.798).""",
-"Source: notebooks/ml2_heart_murmur_final.ipynb §2.2.3 (provisional)")))
+for name, lab, conv in tune:
+    st = rnn_stats(name)
+    rows.append(dict(label=lab, seeds=st["seeds"], mean=st["mean"], std=st["std"], color=CNN if conv else RNN,
+                     filled=True, val=f'{f3(st["mean"])} ± {st["std"]:.3f}'))
+rows.append(dict(label="Conv1d + bi-GRU (the CNN)", seeds=crnn_cnn["seeds"], mean=crnn_cnn["mean"], std=crnn_cnn["std"],
+                 color=CNN, filled=True, val=f'{f3(crnn_cnn["mean"])} ± {crnn_cnn["std"]:.3f}'))
+plot = dotplot(rows, 0.72, 0.86, 470, [0.72, 0.76, 0.80, 0.84], label_w=400, val_w=230, row_h=64)
+cl = rnn_stats("crnn_lstm_specaug")
+body = f"""<div class="row gap48">
+<div class="col gap16" style="width:1160px">{plot}
+<p class="cap">Validation WA, 3 seeds each, first protocol (fixed hyperparameters). Purple: recurrent only; green: convolutions first.</p></div>
+<div class="col gap24 sidecard rise" style="--i:7;width:456px">
+<p class="kicker">Why the final RNN stays recurrent</p>
+<p class="sd">Conv1d blocks in front add about <b>+{cl["mean"] - rnn_stats("gru_400_bi")["mean"]:.2f}</b>, but then the model is a CRNN: {f3(cl["mean"])} with an LSTM, {f3(crnn_cnn["mean"])} with Telma’s GRU.</p>
+<p class="sd">To compare two families, the final RNN reads the log-mel frames directly.</p>
+</div></div>"""
+S.append(("rnn-tuning", slide("rnn-tuning", 10, CH["remember"], "Tuning the GRU moved little; convolutions in front helped more, but that is a CRNN", body,
+f"""YUNNIE (50 s). Partimos da melhor da fase 1 (GRU, 400 passos, {f3(rnn_stats('gru_400')['mean'])}) e mudámos uma coisa de cada vez.
+Bidirecional e duas camadas: os dois {f3(rnn_stats('gru_400_bi')['mean'])}, ganho pequeno, dentro de um desvio padrão. Média de todos os estados escondidos em vez do último: pior ({f3(rnn_stats('gru_400_mean')['mean'])}).
+O que ajudou mais foi pôr blocos convolucionais à frente: CRNN com LSTM {f3(cl['mean'])}, praticamente igual ao CRNN com GRU da Telma ({f3(crnn_cnn['mean'])}). Mas aí o modelo deixa de ser uma RNN pura: é a mesma família da CNN.
+Por isso, decisão do grupo: o modelo final da parte RNN é só recorrente, lê diretamente os frames log-mel. Assim comparamos duas famílias diferentes.""",
+"Source: results/rnn/experiments.csv, results/experiments.csv")))
 
-# 11 — RNN result --------------------------------------------------------------------------------------------
+# 11 — RNN final ------------------------------------------------------------------------------------------------
 if fin.get("confusion_matrix"):
     cmr = fin["confusion_matrix"]
     rec = [(c, cmr[k][k], sum(cmr[i][k] for i in range(3))) for k, c in enumerate(CLASSES)]
@@ -495,23 +512,22 @@ if fin.get("confusion_matrix"):
              f'<p class="herod">test WA<br>95% CI {fin["ci95"][0]:.2f}–{fin["ci95"][1]:.2f} · n = {sum(t_cls.values())}</p></div>'
              f'{confusion(cmr, RNN)}<div class="row gap16">{recl}</div>')
 else:
-    right = (f'<div class="row gap32 al-end"><p class="hero" style="color:{RNN}">{f3(fin["test_wa_single_mean"])}</p>'
-             f'<p class="herod">test WA, mean of the 3 models<br>± {fin["test_wa_single_std"]:.3f} · ensemble: final run in progress</p></div>'
-             f'<div class="pending"><p>Confusion matrix of the final ensemble<br>lands with the reproduction run</p></div>')
+    right = '<div class="pending"><p>Test WA, 95% CI and confusion matrix<br>of the final RNN: runs in progress</p></div>'
 facts = [
-    ("Model", "3 × bidirectional GRU, seeds 42 / 1 / 2, probabilities averaged"),
-    ("Validation", f'{f3(fin["val_wa_single_mean"])} ± {fin["val_wa_single_std"]:.3f} per model · ensemble {f3(fin["val_wa_ensemble"])}'),
-    ("Thresholds", f't<sub>P</sub> = {fin["t_present"]:.2f}, t<sub>U</sub> = {fin["t_unknown"]:.2f}, tuned on validation'),
-    ("Training", "same loss, optimiser, SpecAugment and early stopping as the CNN"),
+    ("Search", "random search: cell, size, layers, direction, pooling, 400 / 200 / 100 steps; 16 configs + the old one"),
+    ("Selection", "top 4 re-run with 3 seeds; final = 3-seed ensemble, thresholds on validation"),
+    ("Transfer learning", "pre-train on PhysioNet/CinC 2016 (3,240 recordings), fine-tune on CirCor; kept only if it beats scratch"),
+    ("Honest estimate", "5-fold CV of the chosen configuration; test read once"),
 ]
 fl = "".join(f'<div class="fact rise" style="--i:{i}"><p class="fk">{a}</p><p class="fv">{b}</p></div>' for i, (a, b) in enumerate(facts))
-body = f'''<div class="row gap64"><div class="col gap24" style="width:820px">{fl}<p class="cap">{PROV}</p></div>
-<div class="col gap24" style="width:780px">{right}</div></div>'''
-S.append(("rnn-result", slide("rnn-result", 11, CH["remember"], "The final RNN on the same 142 test children", body,
-"""YUNNIE (40 s). O modelo recorrente final: 3 GRU bidirecionais (seeds 42, 1, 2) com as probabilidades das gravações em média, e limiares escolhidos na validação. Decisão do grupo: o modelo final da parte RNN é só recorrente (sem a parte convolucional), para comparar duas famílias distintas.
-No teste: [ler o WA e o intervalo]. Encontra [x] de 29 Present. Como na CNN, a classe Unknown é a mais difícil.
-NOTA: números marcados provisional até a reprodução terminar.""",
-"Source: notebooks/ml2_heart_murmur_final.ipynb §2.2.5–2.2.6 (provisional)")))
+body = f"""<div class="row gap64"><div class="col gap16 compact" style="width:900px">{fl}<p class="cap">{PROV}</p></div>
+<div class="col gap24" style="width:700px">{right}</div></div>"""
+S.append(("rnn-result", slide("rnn-result", 11, CH["remember"], "The final RNN: searched, pre-trained, tested once", body,
+"""YUNNIE (40 s). Para o modelo final não ficámos com hiperparâmetros fixos. Fizemos uma busca aleatória na validação: tipo de célula, tamanho, número de camadas, uni ou bidirecional, pooling e número de passos; 16 configurações mais a antiga, uma seed cada; as 4 melhores repetidas com 3 seeds.
+Transfer learning: pré-treinámos a configuração escolhida na base PhysioNet/CinC 2016 (3240 gravações, normal/anormal, outra base) e afinámos no CirCor. Só fica se ganhar ao treino do zero na validação.
+O final é um ensemble de 3 seeds, limiares na validação, estimativa honesta por validação cruzada, e o teste lido uma vez: [ler WA, IC e a matriz quando os números finais chegarem].
+NOTA: números finais ainda em produção.""",
+"Source: branch experiments/final-cleanup (in progress)")))
 
 # 12 — honest -------------------------------------------------------------------------------------------------
 cnn_cv = float(cv["crnn"]["ens_wa_cv"])
@@ -522,14 +538,16 @@ rows = [
     dict(label="CNN · 5-fold CV", mean=cnn_cv, point=True, color=CNN, val=f3(cnn_cv), note="honest", strong=True),
     dict(label="CNN · test", mean=test_metrics["weighted_accuracy"], std=None, point=True, color=CNN, filled=True,
          val=f3(test_metrics["weighted_accuracy"]), note="one draw"),
-    dict(label="RNN · validation", mean=fin["val_wa_single_mean"], std=fin["val_wa_single_std"], point=True, color=RNN, filled=False,
-         val=f3(fin["val_wa_single_mean"]), note="tuned here"),
+    dict(label="RNN · validation" if fin.get("val_wa_single_mean") else "RNN · validation (bi-GRU)",
+         mean=fin.get("val_wa_single_mean") or rnn_stats("gru_400_bi")["mean"],
+         std=fin.get("val_wa_single_std") or rnn_stats("gru_400_bi")["std"], point=True, color=RNN, filled=False,
+         val=f3(fin.get("val_wa_single_mean") or rnn_stats("gru_400_bi")["mean"]), note="tuned here"),
 ]
 if rnn_cv_row:
     rows.append(dict(label="RNN · 5-fold CV*", mean=float(rnn_cv_row["ens_wa_cv"]), point=True, color=RNN,
                      val=f3(float(rnn_cv_row["ens_wa_cv"])), note="honest", strong=True))
-rnn_test = fin.get("test_wa") or fin["test_wa_single_mean"]
-rows.append(dict(label="RNN · test" + ("" if fin.get("test_wa") else " (mean of 3)"), mean=rnn_test, point=True, color=RNN, val=f3(rnn_test), note="one draw"))
+if fin.get("test_wa"):
+    rows.append(dict(label="RNN · test", mean=fin["test_wa"], point=True, color=RNN, val=f3(fin["test_wa"]), note="one draw"))
 plot_w, lo_x, hi_x = 760, 0.70, 0.95
 # CI bars for the test rows
 def with_ci(plot_html, lo, hi):
@@ -556,7 +574,7 @@ facts = [
 ]
 fx = "".join(f'<div class="fact rise" style="--i:{i + 7}"><p class="fk">{a}</p><p class="fv">{b}</p></div>' for i, (a, b) in enumerate(facts))
 body = f'''<div class="row gap48"><div class="col gap8" style="width:1440px">{fp}
-<p class="cap">Band: top PhysioNet 2022 teams, CV on public data (0.79–0.83) · line: 95% CI · *bi-LSTM {PROV}</p></div></div>
+<p class="cap">Band: top PhysioNet 2022 teams, CV on public data (0.79–0.83) · line: 95% CI · *bi-LSTM · first protocol {PROV}</p></div></div>
 <div class="row gap24 facts3">{fx}</div>'''
 S.append(("honest", slide("honest", 12, CH["judge"], "Validation flatters, the test is noisy: CV is the honest number", body,
 """NOA (60 s). Como ler estes números; é a parte onde mostramos que percebemos os resultados.
@@ -569,7 +587,7 @@ Conclusão: CNN e RNN empatam dentro do ruído.""",
 
 # 13 — takeaways --------------------------------------------------------------------------------------------------
 tk = [
-    ("A tie, within noise", f"CNN {f3(cnn_cv)} vs RNN {f3(float(rnn_cv_row['ens_wa_cv'])) if rnn_cv_row else '…'} in cross-validation; seeds alone move WA by ≈ 0.01. The data, not the architecture, sets the ceiling.",
+    ("A tie, within noise", f"CNN {f3(cnn_cv)} vs RNN {f3(float(rnn_cv_row['ens_wa_cv'])) if rnn_cv_row else '…'} in cross-validation (first protocol); seeds alone move WA by ≈ 0.01. The data, not the architecture, sets the ceiling.",
      "every variant we tried (MFCC, 6-s windows, LSTM vs GRU, pooling, patience) landed inside that band"),
     ("Unknown is a recording-quality label, not a sound", f"CNN finds {cm_cnn[1][1]} of {t_cls['Unknown']}; the models split these children between Present and Absent.",
      "next: a signal-quality detector that asks for a new recording instead of guessing"),
@@ -622,19 +640,19 @@ dotplot(cvrows, 0.54, 0.80, 900, [0.55, 0.60, 0.65, 0.70, 0.75, 0.80], label_w=4
 
 hp = [
     ("Input", "log-mel 64 × 400 (4 s)", "same, 400 steps × 64"),
-    ("Architecture", "3 Conv1d + bi-GRU, 219,203 weights", "bi-GRU 64 + 64, 50,307 weights"),
+    ("Architecture", "3 Conv1d + bi-GRU, 219,203 weights", f"bi-GRU 64 + 64, {rnn_stats('gru_400_bi')['params']:,} weights"),
     ("Loss", "cross-entropy, inverse class-frequency weights", "same"),
     ("Optimiser", "Adam, lr 0.001, weight decay 0.0001", "same"),
     ("Batch / epochs", "64 / at most 30", "same"),
     ("Regularisation", "SpecAugment, dropout 0.3, clipping 1", "SpecAugment, clipping 1"),
     ("Early stopping", "patience 6 on patient-level validation WA", "same"),
     ("Seeds / ensemble", "42, 1, 2 averaged", "42, 1, 2 averaged"),
-    ("Thresholds", f"t_P {tp:.2f}, t_U {tu:.2f}", f"t_P {fin['t_present']:.2f}, t_U {fin['t_unknown']:.2f}"),
+    ("Thresholds", f"t_P {tp:.2f}, t_U {tu:.2f}", "tuned on validation"),
 ]
 trs = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in hp)
-S.append(("a-hparams", slide("a-hparams", 16, CH["app"], "Training settings, side by side",
-f'<table class="tbl"><tr><th style="width:22%">Setting</th><th style="width:39%">CNN (3 × CRNN)</th><th style="width:39%">RNN (3 × bi-GRU)</th></tr>{trs}</table>',
-"Apêndice: hiperparâmetros. A RNN usa o mesmo ciclo de treino da CNN (src/train.py), para a comparação ser justa.",
+S.append(("a-hparams", slide("a-hparams", 16, CH["app"], "Training settings of the first protocol",
+f'<table class="tbl"><tr><th style="width:22%">Setting</th><th style="width:39%">CNN (3 × CRNN)</th><th style="width:39%">RNN (bi-GRU)</th></tr>{trs}</table>',
+"Apêndice: hiperparâmetros do primeiro protocolo (fixos). Os modelos finais saem da busca de hiperparâmetros em curso. A RNN usa o mesmo ciclo de treino da CNN (src/train.py), para a comparação ser justa.",
 "Source: src/experiments.py, src/models.py, notebook §2.2")))
 
 lit = [
@@ -651,18 +669,6 @@ f'<table class="tbl"><tr><th style="width:36%">Work</th><th style="width:36%">Pr
 '<p class="cap">Our cross-validation numbers are the comparable ones; the Challenge hidden test is the non-public 40% of CirCor.</p>',
 "Apêndice: comparação com a literatura. Os números comparáveis são os de validação cruzada nos dados públicos.",
 "Source: README.md (Comparison with published results) and the papers cited there")))
-
-# val vs test per single model: test noise
-tpm = rd("results/test_per_model.csv")
-lab = {"cnn_specaug": "2D CNN", "cnn1d_specaug": "1D CNN", "resnet18_specaug": "ResNet18", "crnn_specaug": "CRNN"}
-pts = sorted(((float(r["val_wa"]), float(r["test_wa"]), r["experiment"], r["seed"]) for r in tpm), key=lambda t: -t[1])
-rows = [dict(label=f'{lab[e]} · seed {s}', seeds=[t], mean=v, point=False, color=CNN, filled=True,
-             val=f"val {f3(v)} · test {f3(t)}") for v, t, e, s in pts]
-S.append(("a-testnoise", slide("a-testnoise", 18, CH["app"], "Single models on the test set do not follow validation",
-dotplot(rows, 0.74, 0.87, 820, [0.75, 0.78, 0.81, 0.84, 0.87], label_w=380, val_w=380, row_h=34, cls="tight") +
-'<p class="cap">Dot: test WA (reference only) · bar: validation WA · sorted by test</p>',
-"Apêndice: cada modelo individual no teste, só como referência. A ordem no teste não segue a da validação: com 142 crianças, o teste é uma medição ruidosa.",
-"Source: results/test_per_model.csv")))
 
 # ---------------------------------------------------------------- CSS
 CSS = f"""
@@ -688,6 +694,7 @@ section.s.alt {{ background: var(--paper2); }}
 .dim {{ color: var(--muted); font-weight: 400; }}
 .kicker {{ font-family: var(--mono); font-size: 24px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }}
 .prov {{ font-family: var(--mono); font-size: 24px; color: var(--paper); background: var(--rnn); }}
+.prov.cnnp {{ background: var(--cnn); }}
 b {{ font-weight: 600; }}
 
 /* motion: plain rule = finished look */
@@ -826,6 +833,7 @@ b {{ font-weight: 600; }}
 .fv {{ font-size: 28px; color: var(--ink); line-height: 1.3; }}
 .facts3 {{ margin-top: 4px; }}
 .facts3 .fact {{ flex: 1; }}
+.compact .fv {{ font-size: 24px; }}
 .facts3 .fv {{ font-size: 24px; }}
 
 /* takeaways */
@@ -857,7 +865,7 @@ index = {
         "see": {"description": "See: the CNN, from a 2D baseline to the CRNN ensemble (Telma).", "start": "cnn-journey"},
         "remember": {"description": "Remember: the RNN, from a simple RNN to a bidirectional GRU (Yunnie).", "start": "rnn-gates"},
         "judge": {"description": "Judge: how to read the numbers, comparison and conclusions.", "start": "honest"},
-        "appendix": {"description": "Appendix: checks, all CV variants, settings, literature, test noise.", "start": "a-leakage"},
+        "appendix": {"description": "Appendix: checks, all CV variants, settings, literature.", "start": "a-leakage"},
     },
     "faces": {
         "instrument-serif": {"family": "Instrument Serif", "href": "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap"},
