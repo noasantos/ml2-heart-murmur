@@ -1,0 +1,18 @@
+<section id="metric" class="s light" data-transition="fade">
+<p class="eyebrow">01 · Listen — Noa dos Santos</p>
+<h2 class="title">One label per child, and a missed murmur costs <i>five</i> times more</h2>
+<div class="col gap32">
+<div class="legend rise" style="--i:0"><p class="lg"><span style="color:#D23F2A">●</span> Present <b>×5</b></p><p class="lg"><span style="color:#D0900F">●</span> Unknown <b>×3</b></p><p class="lg"><span style="color:#3466A8">●</span> Absent <b>×1</b></p></div>
+<div class="barrow rise" style="--i:1"><p class="barlab">Children<br><span class="dim">942 patients</span></p><div class="stack grow"><div class="seg" style="width:247px;height:76px;background:#D23F2A"><p class="seg-t" style="color:#F2EDE4">19%</p></div><div class="seg" style="width:94px;height:76px;background:#D0900F"><p class="seg-t" style="color:#17151C">7%</p></div><div class="seg" style="width:959px;height:76px;background:#3466A8"><p class="seg-t" style="color:#F2EDE4">74%</p></div></div></div>
+<div class="barrow fragment"><p class="barlab">Weight in the score<br><span class="dim">WA = (5·P + 3·U + A) / …</span></p><div class="stack "><div class="seg" style="width:649px;height:76px;background:#D23F2A"><p class="seg-t" style="color:#F2EDE4">50%</p></div><div class="seg" style="width:148px;height:76px;background:#D0900F"><p class="seg-t" style="color:#17151C">11%</p></div><div class="seg" style="width:504px;height:76px;background:#3466A8"><p class="seg-t" style="color:#F2EDE4">39%</p></div></div></div>
+<div class="cards3 rise" style="--i:3">
+<div class="card"><p class="k">Always say “Absent”</p><p class="v">73% accuracy</p><p class="d">but WA 0.38 on the test set</p></div>
+<div class="card"><p class="k">Always say “Present”</p><p class="v">WA 0.53</p><p class="d">0.49 on validation: the floor to beat</p></div>
+<div class="card accent"><p class="k">One prediction per child</p><p class="v">3–4 valves</p><p class="d">each child has up to 4 recordings, the label is the child’s</p></div>
+</div></div>
+<div class="foot"><p class="src">Source: results/data_summary.csv, results/test_metrics.json</p><p class="pg">2</p></div>
+<aside>NOA (40 s). A tarefa é por paciente: cada criança tem até 4 gravações (uma por válvula) e uma só etiqueta.
+As classes são desequilibradas: 74% Absent, 19% Present, 7% Unknown.
+[clique] A métrica é a weighted accuracy da PhysioNet 2022: um Present vale 5, um Unknown 3, um Absent 1. Resultado: o Present, que é 19% das crianças, vale metade da nota. Falhar um sopro custa 5 vezes mais do que um falso alarme, como na clínica.
+Por isso a accuracy engana: dizer sempre Absent dá 73% de accuracy mas WA 0.38. Dizer sempre Present dá 0.53 no teste. Esse é o chão.</aside>
+</section>

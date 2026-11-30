@@ -1,0 +1,10 @@
+<section id="takeaways" class="s light" data-transition="fade">
+<p class="eyebrow">04 · Judge — Noa dos Santos</p>
+<h2 class="title">What we take away</h2>
+<div class="col gap32"><div class="tk rise" style="--i:0"><p class="tkn">1</p><div class="col gap8"><p class="tkh">A tie, within noise</p><p class="tkd">CNN 0.773 vs RNN 0.782 in cross-validation; seeds alone move WA by ≈ 0.01. The data, not the architecture, sets the ceiling.</p><p class="tkf">every variant we tried (MFCC, 6-s windows, LSTM vs GRU, pooling, patience) landed inside that band</p></div></div><div class="tk rise" style="--i:1"><p class="tkn">2</p><div class="col gap8"><p class="tkh">Unknown is a recording-quality label, not a sound</p><p class="tkd">CNN finds 2 of 9; the models split these children between Present and Absent.</p><p class="tkf">next: a signal-quality detector that asks for a new recording instead of guessing</p></div></div><div class="tk rise" style="--i:2"><p class="tkn">3</p><div class="col gap8"><p class="tkh">Fewer valves, lower score</p><p class="tkd">children with 1–3 recordings: test WA 0.76, against 0.90 with all 4 (CNN); infants 0.72.</p><p class="tkf">next: weigh valves by quality; use the S1/S2 segmentation; top-2 aggregation (+0.01 in CV)</p></div></div></div>
+<div class="foot"><p class="src">Source: results/cv/summary.csv, results/test_metrics.json, README.md (Limitations)</p><p class="pg">13</p></div>
+<aside>TODOS (40 s, uma frase cada).
+TELMA: as duas famílias empatam; todas as variantes ficaram dentro da variação entre seeds. O limite são os dados.
+YUNNIE: o ponto fraco comum é o Unknown. Não é um som, é uma etiqueta de qualidade da gravação; trabalho futuro: um detetor de qualidade que pede nova gravação em vez de adivinhar.
+NOA: crianças com menos gravações têm nota mais baixa (0.76 contra 0.90). Num conjunto escondido com menos válvulas por criança esperamos uma nota mais baixa.</aside>
+</section>

@@ -1,0 +1,7 @@
+<section id="a-hparams" class="s light" data-transition="fade">
+<p class="eyebrow">Appendix</p>
+<h2 class="title">Training settings, side by side</h2>
+<table class="tbl"><tr><th style="width:22%">Setting</th><th style="width:39%">CNN (3 × CRNN)</th><th style="width:39%">RNN (3 × bi-GRU)</th></tr><tr><td>Input</td><td>log-mel 64 × 400 (4 s)</td><td>same, 400 steps × 64</td></tr><tr><td>Architecture</td><td>3 Conv1d + bi-GRU, 219,203 weights</td><td>bi-GRU 64 + 64, 50,307 weights</td></tr><tr><td>Loss</td><td>cross-entropy, inverse class-frequency weights</td><td>same</td></tr><tr><td>Optimiser</td><td>Adam, lr 0.001, weight decay 0.0001</td><td>same</td></tr><tr><td>Batch / epochs</td><td>64 / at most 30</td><td>same</td></tr><tr><td>Regularisation</td><td>SpecAugment, dropout 0.3, clipping 1</td><td>SpecAugment, clipping 1</td></tr><tr><td>Early stopping</td><td>patience 6 on patient-level validation WA</td><td>same</td></tr><tr><td>Seeds / ensemble</td><td>42, 1, 2 averaged</td><td>42, 1, 2 averaged</td></tr><tr><td>Thresholds</td><td>t_P 0.40, t_U 0.65</td><td>t_P 0.45, t_U 0.75</td></tr></table>
+<div class="foot"><p class="src">Source: src/experiments.py, src/models.py, notebook §2.2</p><p class="pg">17</p></div>
+<aside>Apêndice: hiperparâmetros. A RNN usa o mesmo ciclo de treino da CNN (src/train.py), para a comparação ser justa.</aside>
+</section>

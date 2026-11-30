@@ -1,0 +1,74 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-30T12:32:21Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "Heart murmur detection — ML II",
+ "cover": "cover",
+ "order": [
+  "cover",
+  "metric",
+  "signal",
+  "aggregate",
+  "protocol",
+  "cnn-journey",
+  "cnn-crnn",
+  "cnn-result",
+  "rnn-gates",
+  "rnn-tuning",
+  "rnn-result",
+  "honest",
+  "takeaways",
+  "thanks",
+  "a-leakage",
+  "a-cv",
+  "a-hparams",
+  "a-literature",
+  "a-testnoise"
+ ],
+ "sections": {
+  "listen": {
+   "description": "Listen: the task, the metric, the signal and the protocol (Noa).",
+   "start": "cover"
+  },
+  "see": {
+   "description": "See: the CNN, from a 2D baseline to the CRNN ensemble (Telma).",
+   "start": "cnn-journey"
+  },
+  "remember": {
+   "description": "Remember: the RNN, from a simple RNN to a bidirectional GRU (Yunnie).",
+   "start": "rnn-gates"
+  },
+  "judge": {
+   "description": "Judge: how to read the numbers, comparison and conclusions.",
+   "start": "honest"
+  },
+  "appendix": {
+   "description": "Appendix: checks, all CV variants, settings, literature, test noise.",
+   "start": "a-leakage"
+  }
+ },
+ "faces": {
+  "instrument-serif": {
+   "family": "Instrument Serif",
+   "href": "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap"
+  },
+  "geist": {
+   "family": "Geist",
+   "href": "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap"
+  },
+  "geist-mono": {
+   "family": "Geist Mono",
+   "href": "https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap"
+  }
+ },
+ "designSystems": []
+}

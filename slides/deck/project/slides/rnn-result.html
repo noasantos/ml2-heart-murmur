@@ -1,0 +1,10 @@
+<section id="rnn-result" class="s light" data-transition="fade">
+<p class="eyebrow">03 · Remember — Yunnie Zita</p>
+<h2 class="title">The final RNN on the same 142 test children</h2>
+<div class="row gap64"><div class="col gap24" style="width:820px"><div class="fact rise" style="--i:0"><p class="fk">Model</p><p class="fv">3 × bidirectional GRU, seeds 42 / 1 / 2, probabilities averaged</p></div><div class="fact rise" style="--i:1"><p class="fk">Validation</p><p class="fv">0.811 ± 0.009 per model · ensemble 0.796</p></div><div class="fact rise" style="--i:2"><p class="fk">Thresholds</p><p class="fv">t<sub>P</sub> = 0.45, t<sub>U</sub> = 0.75, tuned on validation</p></div><div class="fact rise" style="--i:3"><p class="fk">Training</p><p class="fv">same loss, optimiser, SpecAugment and early stopping as the CNN</p></div><p class="cap"><span class="prov">provisional</span></p></div>
+<div class="col gap24" style="width:780px"><div class="row gap32 al-end"><p class="hero" style="color:#8A3FA0">0.837</p><p class="herod">test WA, mean of the 3 models<br>± 0.006 · ensemble: final run in progress</p></div><div class="pending"><p>Confusion matrix of the final ensemble<br>lands with the reproduction run</p></div></div></div>
+<div class="foot"><p class="src">Source: notebooks/ml2_heart_murmur_final.ipynb §2.2.5–2.2.6 (provisional)</p><p class="pg">11</p></div>
+<aside>YUNNIE (40 s). O modelo recorrente final: 3 GRU bidirecionais (seeds 42, 1, 2) com as probabilidades das gravações em média, e limiares escolhidos na validação. Decisão do grupo: o modelo final da parte RNN é só recorrente (sem a parte convolucional), para comparar duas famílias distintas.
+No teste: [ler o WA e o intervalo]. Encontra [x] de 29 Present. Como na CNN, a classe Unknown é a mais difícil.
+NOTA: números marcados provisional até a reprodução terminar.</aside>
+</section>
