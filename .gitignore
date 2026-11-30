@@ -21,6 +21,13 @@ models/cv/*
 !models/cv/rnn_lstm_bi2_100_mean/*.pt
 !models/final_v2/
 
+# RNN of section 2.2 (src/rnn.py): one checkpoint per run and the final RNN ensemble
+!models/rnn/
+models/rnn/*
+!models/rnn/*.pt
+!models/rnn/final_rnn_ensemble.json
+results/rnn/*.lock
+
 # Python
 __pycache__/
 *.py[cod]
