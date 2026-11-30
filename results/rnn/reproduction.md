@@ -10,21 +10,21 @@ Commands: `python -m src.rnn train <names>`, `python -m src.rnn ensembles`, `pyt
 Logs in `logs/`. Training: about 70 min wall time (3 CPU workers, one per seed, plus 1 MPS worker),
 237 min of epoch time in total.
 
-## Validation (mean ± std over 3 seeds) and test (single models, reference only)
+## Validation (mean ± std over 3 seeds)
 
-| experiment | val, notebook | val, here | Δ val | test, notebook | test, here | device |
-|---|---|---|---|---|---|---|
-| rnn_400 | 0.580 ± 0.023 | 0.577 ± 0.011 | -0.003 | 0.662 | 0.680 | cpu |
-| rnn_200 | 0.595 ± 0.011 | 0.574 ± 0.027 | -0.021 | 0.669 | 0.655 | cpu |
-| gru_400 | 0.783 ± 0.015 | 0.782 ± 0.009 | -0.001 | 0.796 | 0.820 | cpu |
-| gru_200 | 0.771 ± 0.022 | 0.770 ± 0.011 | -0.001 | 0.821 | 0.820 | cpu |
-| lstm_400 | 0.770 ± 0.027 | 0.783 ± 0.030 | +0.013 | 0.833 | 0.810 | mps |
-| lstm_200 | 0.776 ± 0.023 | 0.768 ± 0.035 | -0.008 | 0.806 | 0.815 | mps |
-| gru_400_bi | 0.811 ± 0.009 | 0.790 ± 0.009 | -0.021 | 0.837 | 0.822 | cpu |
-| gru_400_2layers | 0.782 ± 0.020 | 0.790 ± 0.015 | +0.008 | 0.825 | 0.822 | cpu |
-| gru_400_mean | 0.769 ± 0.011 | 0.761 ± 0.009 | -0.008 | 0.844 | 0.836 | cpu |
-| crnn_lstm_specaug | 0.798 ± 0.005 | 0.809 ± 0.025 | +0.011 | 0.820 | 0.810 | mps |
-| crnn_lstm4_specaug | 0.790 ± 0.021 | 0.796 ± 0.025 | +0.006 | 0.843 | 0.818 | mps |
+| experiment | val, notebook | val, here | Δ val |
+|---|---|---|---|
+| rnn_400 | 0.580 ± 0.023 | 0.577 ± 0.011 | -0.003 |
+| rnn_200 | 0.595 ± 0.011 | 0.574 ± 0.027 | -0.021 |
+| gru_400 | 0.783 ± 0.015 | 0.782 ± 0.009 | -0.001 |
+| gru_200 | 0.771 ± 0.022 | 0.770 ± 0.011 | -0.001 |
+| lstm_400 | 0.770 ± 0.027 | 0.783 ± 0.030 | +0.013 |
+| lstm_200 | 0.776 ± 0.023 | 0.768 ± 0.035 | -0.008 |
+| gru_400_bi | 0.811 ± 0.009 | 0.790 ± 0.009 | -0.021 |
+| gru_400_2layers | 0.782 ± 0.020 | 0.790 ± 0.015 | +0.008 |
+| gru_400_mean | 0.769 ± 0.011 | 0.761 ± 0.009 | -0.008 |
+| crnn_lstm_specaug | 0.798 ± 0.005 | 0.809 ± 0.025 | +0.011 |
+| crnn_lstm4_specaug | 0.790 ± 0.021 | 0.796 ± 0.025 | +0.006 |
 
 Same conclusions as the notebook: the simple RNN does not learn (~0.58); gated units reach
 0.77-0.79; CRNN-LSTM is the best single recurrent-family model on validation.
@@ -39,15 +39,15 @@ distinct values). The tie is broken by the smaller std over seeds (`summary()`),
 
 The final RNN must be recurrent only (group decision): the notebook's final ensemble
 "CRNN-LSTM + CRNN-GRU" contains the 3 CRNN-GRU of the final CNN model. All 5 ensembles are still
-scored (`ensembles.csv`) and their test results are in `test_ensembles.csv`, for reference only.
+scored on validation (`ensembles.csv`); only the final model is evaluated on the test set.
 
-| ensemble | recurrent only | val, notebook | val, here | test, here |
-|---|---|---|---|---|
-| 3 CRNN-LSTM | no | 0.817 | 0.831 | 0.819 |
-| CRNN-LSTM + CRNN-GRU (notebook's final) | no | 0.820 | 0.810 | 0.866 (notebook 0.844) |
-| 3 CRNN-LSTM (4 blocks) | no | 0.803 | 0.806 | 0.808 |
-| CRNN-LSTM + best RNN (gru_400_bi) | no | 0.803 | 0.782 | 0.822 |
-| **3 best RNN (gru_400_bi)** (final) | yes | 0.796 | 0.775 | **0.808** |
+| ensemble | recurrent only | val, notebook | val, here |
+|---|---|---|---|
+| 3 CRNN-LSTM | no | 0.817 | 0.831 |
+| CRNN-LSTM + CRNN-GRU (notebook's final) | no | 0.820 | 0.810 |
+| 3 CRNN-LSTM (4 blocks) | no | 0.803 | 0.806 |
+| CRNN-LSTM + best RNN (gru_400_bi) | no | 0.803 | 0.782 |
+| **3 best RNN (gru_400_bi)** (final) | yes | 0.796 | 0.775 |
 
 **Final RNN model: 3 best RNN (gru_400_bi)**, thresholds 0.40 / 0.60, validation WA 0.775.
 Test (read once): WA 0.808, accuracy 0.796, macro F1 0.646; recall Present 0.90, Unknown 0.33,

@@ -39,7 +39,7 @@ Command line::
 Outputs: ``models/rnn/<run>.pt`` (weights, validation thresholds, config),
 ``models/rnn/final_rnn_ensemble.json`` and, in ``results/rnn/``:
 ``experiments.csv``, ``histories/<run>.csv``, ``ensembles.csv``,
-``test_metrics.json``, ``test_predictions.csv``, ``test_per_model.csv`` and
+``test_metrics.json``, ``test_predictions.csv`` (final model only) and
 ``figures/``. Runs whose checkpoint exists are skipped (``--retrain`` to redo).
 
 Device: ``train.get_device`` only knows cuda/cpu. Here the environment
@@ -495,13 +495,11 @@ def compare_ensembles(val_ds, device=None) -> pd.DataFrame:
 
 
 def evaluate_on_test(test_ds, device=None) -> dict:
-    """Test metrics of the final RNN ensemble, plus, for reference only, each
-    RNN run on its own and the other ensembles of ``results/rnn/ensembles.csv``
-    (with their validation thresholds; nothing is chosen from these).
+    """Test metrics of the final RNN ensemble only (the other experiments and
+    ensembles are compared on validation only).
 
     Use once, after every choice has been made on validation. Writes
-    ``results/rnn/test_metrics.json``, ``test_predictions.csv``,
-    ``test_per_model.csv``, ``test_ensembles.csv`` and
+    ``results/rnn/test_metrics.json``, ``test_predictions.csv`` and
     ``figures/confusion_matrix_test.png``.
     """
     if not FINAL_RNN.exists():
@@ -509,37 +507,7 @@ def evaluate_on_test(test_ds, device=None) -> dict:
     labels = patient_labels()
     final = json.loads(FINAL_RNN.read_text())
     patients = test_ds.recordings["patient_id"]
-    ens_path = RNN_RESULTS_DIR / "ensembles.csv"
-    ensembles = pd.read_csv(ens_path) if ens_path.exists() else pd.DataFrame()
-    ens_members = {row.ensemble: row.members.split() for row in ensembles.itertuples()}
-
-    singles = sorted(p.stem for p in RNN_MODELS_DIR.glob("*_seed*.pt"))
-    all_members = set(singles) | set(final["members"]) | {m for ms in ens_members.values() for m in ms}
-    probs = member_probabilities(sorted(all_members), test_ds, device)
-    rows = []
-    for run in singles:
-        ckpt = torch.load(RNN_MODELS_DIR / f"{run}.pt", map_location="cpu", weights_only=False)
-        pred = evaluate.patient_predictions(probs[run], patients,
-                                            t_present=ckpt["t_present"], t_unknown=ckpt["t_unknown"])
-        m = evaluate.evaluate_patients(pred, labels)
-        experiment, seed = run.rsplit("_seed", 1)
-        rows.append({"experiment": experiment, "seed": int(seed), "val_wa": ckpt["val_wa"],
-                     "test_wa": m["weighted_accuracy"], "test_macro_f1": m["macro_f1"]})
-    per_model = pd.DataFrame(rows)
-
-    ens_rows = []
-    for row in ensembles.itertuples():
-        mean = np.mean([probs[m] for m in ens_members[row.ensemble]], axis=0)
-        pred = evaluate.patient_predictions(mean, patients, t_present=row.t_present, t_unknown=row.t_unknown)
-        m = evaluate.evaluate_patients(pred, labels)
-        ens_rows.append({"ensemble": row.ensemble, "recurrent_only": row.recurrent_only,
-                         "final": row.ensemble == final["ensemble"],
-                         "notebook_final": row.ensemble == NOTEBOOK_FINAL,
-                         "val_wa": row.val_wa, "t_present": row.t_present, "t_unknown": row.t_unknown,
-                         "test_wa": m["weighted_accuracy"], "test_macro_f1": m["macro_f1"],
-                         "confusion_matrix": m["confusion_matrix"].tolist()})
-    test_ensembles = pd.DataFrame(ens_rows)
-
+    probs = member_probabilities(final["members"], test_ds, device)
     mean = np.mean([probs[m] for m in final["members"]], axis=0)
     predictions = evaluate.patient_predictions(mean, patients, t_present=final["t_present"],
                                                t_unknown=final["t_unknown"])
@@ -549,21 +517,14 @@ def evaluate_on_test(test_ds, device=None) -> dict:
 
     RNN_RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     predictions.to_csv(RNN_RESULTS_DIR / "test_predictions.csv", index=False)
-    per_model.to_csv(RNN_RESULTS_DIR / "test_per_model.csv", index=False)
-    test_ensembles.to_csv(RNN_RESULTS_DIR / "test_ensembles.csv", index=False)
     serializable = {k: (v.tolist() if isinstance(v, np.ndarray) else v) for k, v in metrics.items()}
-    reference = test_ensembles[test_ensembles["notebook_final"]] if len(test_ensembles) else test_ensembles
-    notebook_final = (reference.iloc[0][["ensemble", "val_wa", "t_present", "t_unknown", "test_wa",
-                                         "test_macro_f1", "confusion_matrix"]].to_dict()
-                      if len(reference) else None)
     (RNN_RESULTS_DIR / "test_metrics.json").write_text(json.dumps(
-        {"final_model": final, "always_present_wa": always_present, **serializable,
-         "reference_notebook_final": notebook_final}, indent=2, default=float))
+        {"final_model": final, "always_present_wa": always_present, **serializable}, indent=2, default=float))
     evaluate.plot_confusion_matrix(
         metrics["confusion_matrix"], RNN_FIGURES_DIR / "confusion_matrix_test.png",
         title=f"Test WA {metrics['weighted_accuracy']:.3f}\n{final['ensemble']}")
-    return {"final": final, "metrics": metrics, "per_model": per_model, "always_present": always_present,
-            "predictions": predictions, "ensembles": test_ensembles}
+    return {"final": final, "metrics": metrics, "always_present": always_present,
+            "predictions": predictions}
 
 
 def print_report(result: dict) -> None:
@@ -574,21 +535,6 @@ def print_report(result: dict) -> None:
     print("Precision: " + "  ".join(f"{c} {metrics[f'precision_{c}']:.2f}"
                                     for c in ("Present", "Unknown", "Absent")))
     print(f"\nreference 'always Present' on test: {result['always_present']:.3f}")
-    cnn_metrics = RESULTS_DIR / "test_metrics.json"
-    if cnn_metrics.exists():
-        cnn = json.loads(cnn_metrics.read_text())
-        print(f"reference final CNN model ({cnn['final_model']['ensemble']}) on test: "
-              f"{cnn['weighted_accuracy']:.3f}")
-    ens = result.get("ensembles")
-    if ens is not None and len(ens):
-        print("\nAll ensembles (reference only; the final model was chosen on validation among the "
-              "recurrent-only ones):")
-        print(ens[["ensemble", "recurrent_only", "final", "notebook_final", "val_wa", "t_present",
-                   "t_unknown", "test_wa", "test_macro_f1"]].round(3).to_string(index=False))
-    if len(result["per_model"]):
-        print("\nEach RNN model on its own (mean and std over seeds):")
-        print(result["per_model"].groupby("experiment")[["val_wa", "test_wa", "test_macro_f1"]]
-              .agg(["mean", "std"]).round(3))
 
 
 # ---------------------------------------------------------------------------

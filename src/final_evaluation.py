@@ -16,8 +16,9 @@ on validation and rewrites ``models/final_ensemble.json`` with the best one;
 it needs all 12 member checkpoints (train them with ``src.experiments``).
 
 Outputs, in ``results/``: ``test_metrics.json``, ``test_predictions.csv``,
-``test_per_model.csv``, ``figures/confusion_matrix_test.png`` and, with
-``--compare-ensembles``, ``ensembles.csv``.
+``figures/confusion_matrix_test.png`` and, with ``--compare-ensembles``,
+``ensembles.csv``. Only the final model is evaluated on the test set: the
+other experiments and ensembles are compared on validation only.
 """
 
 from __future__ import annotations
@@ -97,49 +98,27 @@ def predict_patients(final: dict, dataset, device=None, member_probs: dict | Non
 
 
 def evaluate_on_test(test_ds, device=None) -> dict:
-    """Test metrics of the final ensemble, plus each saved model on its own.
+    """Test metrics of the final ensemble only.
 
     Use once, after every choice has been made on validation.
     """
     labels = patient_labels()
     final = load_final_ensemble()
     patients = test_ds.recordings["patient_id"]
-
-    # each single model that is available, with its own validation thresholds
-    singles = sorted(p.stem for p in MODELS_DIR.glob("*_seed*.pt"))
-    probs = member_probabilities(sorted(set(singles) | set(final["members"])), test_ds, device)
-    rows = []
-    for run in singles:
-        _, _, ckpt = load_checkpoint(MODELS_DIR / f"{run}.pt", device="cpu")
-        pred = evaluate.patient_predictions(probs[run], patients,
-                                            t_present=ckpt["t_present"], t_unknown=ckpt["t_unknown"])
-        m = evaluate.evaluate_patients(pred, labels)
-        experiment, seed = run.rsplit("_seed", 1)
-        rows.append({"experiment": experiment, "seed": int(seed), "val_wa": ckpt["val_wa"],
-                     "test_wa": m["weighted_accuracy"], "test_macro_f1": m["macro_f1"]})
-    per_model = pd.DataFrame(rows)
-    # keep the rows of models not available here (e.g. trained elsewhere), replace the others
-    per_model_path = RESULTS_DIR / "test_per_model.csv"
-    if per_model_path.exists() and len(per_model):
-        old = pd.read_csv(per_model_path)
-        keep = ~old.set_index(["experiment", "seed"]).index.isin(per_model.set_index(["experiment", "seed"]).index)
-        per_model = pd.concat([old[keep], per_model], ignore_index=True)
-
-    predictions = predict_patients(final, test_ds, member_probs=probs)
+    predictions = predict_patients(final, test_ds, device)
     metrics = evaluate.evaluate_patients(predictions, labels)
     y_test = labels.loc[patients.unique()].to_numpy()
     always_present = evaluate.weighted_accuracy(y_test, np.full(len(y_test), "Present"))
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     predictions.to_csv(RESULTS_DIR / "test_predictions.csv", index=False)
-    per_model.to_csv(per_model_path, index=False)
     serializable = {k: (v.tolist() if isinstance(v, np.ndarray) else v) for k, v in metrics.items()}
     (RESULTS_DIR / "test_metrics.json").write_text(json.dumps(
         {"final_model": final, "always_present_wa": always_present, **serializable}, indent=2))
     evaluate.plot_confusion_matrix(
         metrics["confusion_matrix"], RESULTS_DIR / "figures" / "confusion_matrix_test.png",
         title=f"Test: {final['ensemble']}, WA {metrics['weighted_accuracy']:.3f}")
-    return {"final": final, "metrics": metrics, "per_model": per_model, "always_present": always_present,
+    return {"final": final, "metrics": metrics, "always_present": always_present,
             "predictions": predictions}
 
 
@@ -150,10 +129,6 @@ def print_report(result: dict) -> None:
     print(evaluate.format_metrics(metrics))
     print("Precision: " + "  ".join(f"{c} {metrics[f'precision_{c}']:.2f}" for c in CLASSES))
     print(f"\nreference 'always Present' on test: {result['always_present']:.3f}")
-    if len(result["per_model"]):
-        print("\nEach model on its own (mean and std over seeds):")
-        print(result["per_model"].groupby("experiment")[["val_wa", "test_wa", "test_macro_f1"]]
-              .agg(["mean", "std"]).round(3))
 
 
 def main():

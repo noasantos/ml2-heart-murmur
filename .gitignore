@@ -14,12 +14,18 @@ models/*
 !models/crnn_specaug_seed*.pt
 !models/final_ensemble.json
 
-# Final RNN (15 LSTM checkpoints of 5 CV folds x 3 seeds, ~0.65 MB each) and its description
-!models/cv/
-models/cv/*
-!models/cv/rnn_lstm_bi2_100_mean/
-!models/cv/rnn_lstm_bi2_100_mean/*.pt
-!models/final_v2/
+# Final models after the hyperparameter search (src/hparam.py): 3 seeds of the chosen configuration
+!models/hparam/
+models/hparam/*
+!models/hparam/cnn/
+!models/hparam/rnn/
+models/hparam/cnn/*
+models/hparam/rnn/*
+
+# Pre-trained RNN on PhysioNet 2016 (src/transfer.py)
+!models/transfer/
+models/transfer/*
+!models/transfer/*.pt
 
 # RNN of section 2.2 (src/rnn.py): one checkpoint per run and the final RNN ensemble
 !models/rnn/

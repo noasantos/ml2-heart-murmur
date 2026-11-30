@@ -40,30 +40,5 @@
   "f1_Unknown": 0.35294117647058826,
   "recall_Absent": 0.8076923076923077,
   "precision_Absent": 0.9230769230769231,
-  "f1_Absent": 0.8615384615384616,
-  "reference_notebook_final": {
-    "ensemble": "CRNN-LSTM + CRNN-GRU",
-    "val_wa": 0.8099,
-    "t_present": 0.35,
-    "t_unknown": 0.85,
-    "test_wa": 0.8659420289855072,
-    "test_macro_f1": 0.6518560822387207,
-    "confusion_matrix": [
-      [
-        28,
-        3,
-        8
-      ],
-      [
-        0,
-        1,
-        0
-      ],
-      [
-        1,
-        5,
-        96
-      ]
-    ]
-  }
+  "f1_Absent": 0.8615384615384616
 }

@@ -225,8 +225,14 @@ def _val_loss(model, prepare, windows: dict, loss_fn, batch_size: int = 512) -> 
 
 
 def fit(cfg: TrainConfig, train_w: dict, val_w: dict, patient_labels: pd.Series,
-        seed: int = 42, device=None, verbose: bool = False):
+        seed: int = 42, device=None, verbose: bool = False, init_weights: dict | None = None,
+        time_limit_s: float | None = None):
     """Train ``cfg`` on ``train_w``; early stopping on ``val_w``.
+
+    ``init_weights``: state dict loaded before training (transfer learning,
+    ``src/transfer.py``). ``time_limit_s``: stop after the epoch that passes
+    this wall time (hyperparameter search budget); ``best["truncated"]`` says
+    whether it happened.
 
     Returns (model with the best weights, best, history). ``best`` has wa,
     epoch, t_p, t_u, val_loss and ``rec_probs`` (validation recording
@@ -236,7 +242,10 @@ def fit(cfg: TrainConfig, train_w: dict, val_w: dict, patient_labels: pd.Series,
     torch.manual_seed(seed)
     np.random.seed(seed)
     model, prepare = make_model(cfg)
+    if init_weights is not None:
+        model.load_state_dict(init_weights)
     model.to(device)
+    t_start, truncated = time.time(), False
     weights = _class_weights(train_w["y"], cfg.class_weights).to(device)
     loss_fn = nn.CrossEntropyLoss(weight=weights, label_smoothing=cfg.label_smoothing)
     val_loss_fn = nn.CrossEntropyLoss(weight=weights)  # same weights, no smoothing
@@ -289,6 +298,10 @@ def fit(cfg: TrainConfig, train_w: dict, val_w: dict, patient_labels: pd.Series,
             bad += 1
             if bad >= cfg.patience:
                 break
+        if time_limit_s is not None and time.time() - t_start > time_limit_s and epoch < cfg.epochs:
+            truncated = True
+            break
+    best["truncated"] = truncated
     model.load_state_dict(best["weights"])
     return model, prepare, best, pd.DataFrame(history)
 

@@ -247,3 +247,21 @@ def save_submission(predictions: pd.DataFrame, path: str | Path) -> None:
         raise ValueError(f"labels must be in {CLASSES}")
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(path, index=False)
+
+
+def bootstrap_ci(predictions: pd.DataFrame, patient_labels: pd.Series, n: int = 5000, seed: int = 0):
+    """95% interval of the weighted accuracy, resampling subjects with
+    replacement (the two IDs of the same child are resampled together)."""
+    from .data import load_patients, subject_groups
+
+    pts = load_patients()
+    grp = pd.Series(subject_groups(pts).to_numpy(), index=pts["patient_id"])
+    ids = predictions["patient_id"].to_numpy()
+    y, p, g = patient_labels.loc[ids].to_numpy(), predictions["murmur"].to_numpy(), grp.loc[ids].to_numpy()
+    groups = {k: np.where(g == k)[0] for k in np.unique(g)}
+    keys = np.array(list(groups))
+    rng = np.random.default_rng(seed)
+    was = [weighted_accuracy(y[s], p[s]) for s in
+           (np.concatenate([groups[k] for k in rng.choice(keys, len(keys))]) for _ in range(n))]
+    return [float(v) for v in np.percentile(was, [2.5, 97.5])]
+
