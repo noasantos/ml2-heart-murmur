@@ -77,3 +77,79 @@ rnn_200_seed2: best val WA 0.5704 at epoch 6
 
 ===== gru_200_seed2: GRU, 200 steps (25,155 parameters, device cpu)
 epoch 01 | train loss 1.0093 | val WA 0.6303 (thresholds 0.5, 0.55) | 20 s
+epoch 02 | train loss 0.8970 | val WA 0.6972 (thresholds 0.65, 0.6) | 25 s
+epoch 03 | train loss 0.8053 | val WA 0.7007 (thresholds 0.45, 0.65) | 28 s
+epoch 04 | train loss 0.7542 | val WA 0.7077 (thresholds 0.35, 0.65) | 27 s
+epoch 05 | train loss 0.7066 | val WA 0.7289 (thresholds 0.4, 0.75) | 25 s
+epoch 06 | train loss 0.6821 | val WA 0.7465 (thresholds 0.3, 0.7) | 28 s
+epoch 07 | train loss 0.6493 | val WA 0.7465 (thresholds 0.4, 0.7) | 30 s
+epoch 08 | train loss 0.6272 | val WA 0.7782 (thresholds 0.4, 0.8) | 35 s
+epoch 09 | train loss 0.6171 | val WA 0.7570 (thresholds 0.35, 0.7) | 28 s
+epoch 10 | train loss 0.5949 | val WA 0.7218 (thresholds 0.25, 0.85) | 29 s
+epoch 11 | train loss 0.5745 | val WA 0.7430 (thresholds 0.55, 0.65) | 26 s
+epoch 12 | train loss 0.5732 | val WA 0.7359 (thresholds 0.4, 0.7) | 27 s
+epoch 13 | train loss 0.5575 | val WA 0.7570 (thresholds 0.7, 0.75) | 27 s
+epoch 14 | train loss 0.5566 | val WA 0.7570 (thresholds 0.5, 0.85) | 27 s
+early stopping: 6 epochs without improvement (best epoch: 8)
+gru_200_seed2: best val WA 0.7782 at epoch 8
+                        group                                                        description  parameters  seeds  val_wa_mean  val_wa_std   best_epochs  seconds_per_epoch
+experiment                                                                                                                                                                   
+crnn_lstm_specaug   crnn_lstm      CRNN-LSTM: 3 Conv1d blocks of the 1D CNN + bidirectional LSTM      244035      3        0.809       0.025    [17, 2, 5]             11.633
+gru_400_bi             tuning                                      GRU, 400 steps, bidirectional       50307      3        0.790       0.009     [4, 6, 8]             87.600
+lstm_400               phase1                                                    LSTM, 400 steps       33475      3        0.783       0.030  [26, 12, 18]             17.967
+gru_400                phase1                                                     GRU, 400 steps       25155      3        0.782       0.009     [6, 6, 8]             47.467
+crnn_lstm4_specaug  crnn_lstm  CRNN-LSTM: the 4 Conv1d blocks of the 1D CNN + bidirectional LSTM      474179      1        0.775         NaN           [2]             11.400
+lstm_200               phase1                                                    LSTM, 200 steps       33475      3        0.768       0.035   [12, 13, 6]             13.200
+gru_200                phase1                                                     GRU, 200 steps       25155      2        0.768       0.015        [5, 8]             26.650
+rnn_400                phase1                              simple RNN (tanh), 400 steps of 10 ms        8515      3        0.577       0.011    [7, 12, 3]             22.500
+rnn_200                phase1                              simple RNN (tanh), 200 steps of 20 ms        8515      3        0.574       0.027    [14, 1, 6]             13.500
+
+===== gru_400_2layers_seed2: GRU, 400 steps, 2 stacked layers, dropout 0.3 (50,115 parameters, device cpu)
+epoch 01 | train loss 1.0464 | val WA 0.5563 (thresholds 0.5, 0.5) | 99 s
+epoch 02 | train loss 0.9493 | val WA 0.6655 (thresholds 0.5, 0.55) | 97 s
+epoch 03 | train loss 0.8118 | val WA 0.7394 (thresholds 0.45, 0.65) | 72 s
+epoch 04 | train loss 0.7667 | val WA 0.7535 (thresholds 0.3, 0.65) | 64 s
+epoch 05 | train loss 0.7058 | val WA 0.7430 (thresholds 0.5, 0.75) | 65 s
+epoch 06 | train loss 0.6763 | val WA 0.7641 (thresholds 0.5, 0.7) | 66 s
+epoch 07 | train loss 0.6540 | val WA 0.7782 (thresholds 0.3, 0.75) | 65 s
+epoch 08 | train loss 0.6260 | val WA 0.7676 (thresholds 0.45, 0.65) | 66 s
+epoch 09 | train loss 0.6061 | val WA 0.7852 (thresholds 0.55, 0.7) | 71 s
+epoch 10 | train loss 0.5904 | val WA 0.7535 (thresholds 0.45, 0.8) | 72 s
+epoch 11 | train loss 0.5750 | val WA 0.7746 (thresholds 0.35, 0.9) | 67 s
+epoch 12 | train loss 0.5662 | val WA 0.7676 (thresholds 0.55, 0.7) | 75 s
+epoch 13 | train loss 0.5480 | val WA 0.7570 (thresholds 0.5, 0.9) | 67 s
+epoch 14 | train loss 0.5276 | val WA 0.7711 (thresholds 0.7, 0.85) | 68 s
+epoch 15 | train loss 0.5233 | val WA 0.7606 (thresholds 0.6, 0.9) | 44 s
+early stopping: 6 epochs without improvement (best epoch: 9)
+gru_400_2layers_seed2: best val WA 0.7852 at epoch 9
+
+===== gru_400_mean_seed2: GRU, 400 steps, mean of all hidden states instead of the last one (25,155 parameters, device cpu)
+epoch 01 | train loss 0.9157 | val WA 0.6831 (thresholds 0.65, 0.7) | 22 s
+epoch 02 | train loss 0.7973 | val WA 0.7500 (thresholds 0.55, 0.7) | 19 s
+epoch 03 | train loss 0.7324 | val WA 0.7570 (thresholds 0.45, 0.7) | 19 s
+epoch 04 | train loss 0.7017 | val WA 0.7254 (thresholds 0.4, 0.65) | 17 s
+epoch 05 | train loss 0.6730 | val WA 0.7359 (thresholds 0.4, 0.75) | 16 s
+epoch 06 | train loss 0.6570 | val WA 0.7500 (thresholds 0.35, 0.65) | 16 s
+epoch 07 | train loss 0.6305 | val WA 0.7218 (thresholds 0.85, 0.7) | 16 s
+epoch 08 | train loss 0.6100 | val WA 0.7676 (thresholds 0.5, 0.8) | 16 s
+epoch 09 | train loss 0.6093 | val WA 0.7394 (thresholds 0.4, 0.85) | 16 s
+epoch 10 | train loss 0.5871 | val WA 0.7218 (thresholds 0.35, 0.8) | 16 s
+epoch 11 | train loss 0.5698 | val WA 0.7077 (thresholds 0.65, 0.8) | 16 s
+epoch 12 | train loss 0.5562 | val WA 0.7148 (thresholds 0.4, 0.8) | 17 s
+epoch 13 | train loss 0.5368 | val WA 0.7465 (thresholds 0.45, 0.8) | 16 s
+epoch 14 | train loss 0.5409 | val WA 0.7430 (thresholds 0.4, 0.85) | 16 s
+early stopping: 6 epochs without improvement (best epoch: 8)
+gru_400_mean_seed2: best val WA 0.7676 at epoch 8
+                        group                                                        description  parameters  seeds  val_wa_mean  val_wa_std   best_epochs  seconds_per_epoch
+experiment                                                                                                                                                                   
+crnn_lstm_specaug   crnn_lstm      CRNN-LSTM: 3 Conv1d blocks of the 1D CNN + bidirectional LSTM      244035      3        0.809       0.025    [17, 2, 5]             11.633
+crnn_lstm4_specaug  crnn_lstm  CRNN-LSTM: the 4 Conv1d blocks of the 1D CNN + bidirectional LSTM      474179      3        0.796       0.025    [2, 22, 6]             11.367
+gru_400_bi             tuning                                      GRU, 400 steps, bidirectional       50307      3        0.790       0.009     [4, 6, 8]             87.600
+gru_400_2layers        tuning                      GRU, 400 steps, 2 stacked layers, dropout 0.3       50115      3        0.790       0.015     [5, 5, 9]             74.900
+lstm_400               phase1                                                    LSTM, 400 steps       33475      3        0.783       0.030  [26, 12, 18]             17.967
+gru_400                phase1                                                     GRU, 400 steps       25155      3        0.782       0.009     [6, 6, 8]             47.467
+gru_200                phase1                                                     GRU, 200 steps       25155      3        0.770       0.011     [5, 8, 9]             26.900
+lstm_200               phase1                                                    LSTM, 200 steps       33475      3        0.768       0.035   [12, 13, 6]             13.200
+gru_400_mean           tuning  GRU, 400 steps, mean of all hidden states instead of the last one       25155      3        0.761       0.009     [8, 5, 8]             26.167
+rnn_400                phase1                              simple RNN (tanh), 400 steps of 10 ms        8515      3        0.577       0.011    [7, 12, 3]             22.500
+rnn_200                phase1                              simple RNN (tanh), 200 steps of 20 ms        8515      3        0.574       0.027    [14, 1, 6]             13.500

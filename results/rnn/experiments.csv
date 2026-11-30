@@ -19,3 +19,16 @@ lstm_200,1,phase1,"LSTM, 200 steps",recurrent,lstm,200,False,1,last,True,0.001,1
 rnn_400,1,phase1,"simple RNN (tanh), 400 steps of 10 ms",recurrent,rnn,400,False,1,last,True,0.001,1.0,8515,0.5774647887323944,3,0.45,0.5,23.2,cpu
 rnn_200,1,phase1,"simple RNN (tanh), 200 steps of 20 ms",recurrent,rnn,200,False,1,last,True,0.001,1.0,8515,0.5492957746478874,1,0.4,0.55,13.0,cpu
 rnn_200,2,phase1,"simple RNN (tanh), 200 steps of 20 ms",recurrent,rnn,200,False,1,last,True,0.001,1.0,8515,0.5704225352112676,6,0.3,0.45,13.8,cpu
+lstm_200,2,phase1,"LSTM, 200 steps",recurrent,lstm,200,False,1,last,True,0.001,1.0,33475,0.7323943661971831,6,0.7,0.65,12.3,mps
+gru_200,42,phase1,"GRU, 200 steps",recurrent,gru,200,False,1,last,True,0.001,1.0,25155,0.7570422535211268,5,0.65,0.6,26.0,cpu
+crnn_lstm4_specaug,42,crnn_lstm,CRNN-LSTM: the 4 Conv1d blocks of the 1D CNN + bidirectional LSTM,crnn_lstm,lstm,25,True,1,last,True,0.001,1.0,474179,0.7746478873239436,2,0.3,0.7,11.4,mps
+gru_200,2,phase1,"GRU, 200 steps",recurrent,gru,200,False,1,last,True,0.001,1.0,25155,0.778169014084507,8,0.4,0.8,27.3,cpu
+gru_200,1,phase1,"GRU, 200 steps",recurrent,gru,200,False,1,last,True,0.001,1.0,25155,0.7746478873239436,9,0.35,0.5,27.4,cpu
+crnn_lstm4_specaug,1,crnn_lstm,CRNN-LSTM: the 4 Conv1d blocks of the 1D CNN + bidirectional LSTM,crnn_lstm,lstm,25,True,1,last,True,0.001,1.0,474179,0.823943661971831,22,0.25,0.7,11.8,mps
+crnn_lstm4_specaug,2,crnn_lstm,CRNN-LSTM: the 4 Conv1d blocks of the 1D CNN + bidirectional LSTM,crnn_lstm,lstm,25,True,1,last,True,0.001,1.0,474179,0.7887323943661971,6,0.35,0.75,10.9,mps
+gru_400_2layers,42,tuning,"GRU, 400 steps, 2 stacked layers, dropout 0.3",recurrent,gru,400,False,2,last,True,0.001,1.0,50115,0.8063380281690141,5,0.35,0.7,82.1,cpu
+gru_400_2layers,1,tuning,"GRU, 400 steps, 2 stacked layers, dropout 0.3",recurrent,gru,400,False,2,last,True,0.001,1.0,50115,0.778169014084507,5,0.4,0.75,72.0,cpu
+gru_400_2layers,2,tuning,"GRU, 400 steps, 2 stacked layers, dropout 0.3",recurrent,gru,400,False,2,last,True,0.001,1.0,50115,0.7852112676056338,9,0.55,0.7,70.6,cpu
+gru_400_mean,42,tuning,"GRU, 400 steps, mean of all hidden states instead of the last one",recurrent,gru,400,False,1,mean,True,0.001,1.0,25155,0.7640845070422535,8,0.4,0.7,33.4,cpu
+gru_400_mean,1,tuning,"GRU, 400 steps, mean of all hidden states instead of the last one",recurrent,gru,400,False,1,mean,True,0.001,1.0,25155,0.75,5,0.4,0.8,28.0,cpu
+gru_400_mean,2,tuning,"GRU, 400 steps, mean of all hidden states instead of the last one",recurrent,gru,400,False,1,mean,True,0.001,1.0,25155,0.7676056338028169,8,0.5,0.8,17.1,cpu

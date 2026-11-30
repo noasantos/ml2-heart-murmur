@@ -1,5 +1,6 @@
 ensemble,models,val_wa,t_present,t_unknown,recurrent_only,members,final
 3 CRNN-LSTM,3,0.831,0.3,0.85,False,crnn_lstm_specaug_seed42 crnn_lstm_specaug_seed1 crnn_lstm_specaug_seed2,False
 CRNN-LSTM + CRNN-GRU,6,0.8099,0.35,0.85,False,crnn_lstm_specaug_seed42 crnn_lstm_specaug_seed1 crnn_lstm_specaug_seed2 crnn_specaug_seed42 crnn_specaug_seed1 crnn_specaug_seed2,False
+3 CRNN-LSTM (4 blocks),3,0.8063,0.25,0.75,False,crnn_lstm4_specaug_seed42 crnn_lstm4_specaug_seed1 crnn_lstm4_specaug_seed2,False
 CRNN-LSTM + best RNN (gru_400_bi),6,0.7817,0.3,0.5,False,crnn_lstm_specaug_seed42 crnn_lstm_specaug_seed1 crnn_lstm_specaug_seed2 gru_400_bi_seed42 gru_400_bi_seed1 gru_400_bi_seed2,False
 3 best RNN (gru_400_bi),3,0.7746,0.4,0.6,True,gru_400_bi_seed42 gru_400_bi_seed1 gru_400_bi_seed2,True
